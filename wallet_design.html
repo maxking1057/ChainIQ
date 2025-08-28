@@ -1,0 +1,3983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chain-IQ Dashboard</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator/qrcode.js"></script>
+    <!-- Flatpickr Date Picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- Free Translation API -->
+    <script src="https://cdn.jsdelivr.net/npm/translate/dist/translate.min.js"></script>
+
+
+    <style id="dynamic-styles">
+        :root{
+            --bg-dark:#0a0a0f;
+            --bg-dark-gray:#121218;
+            --bg-gray:#1e1e26;
+            --border:#2a2a34;
+            --text-primary:#f0f0f5;
+            --text-secondary:#a0a0b0;
+            --text-tertiary:#6a6a7a;
+            --accent-green:#20e6a0;
+            --accent-red:#ff5a5a;
+            --accent-yellow:#ffd75a;
+            --accent-blue:#5a8cff;
+            --highlight:rgba(90,140,255,.1);
+            --chip-gold:#FFD700;
+            --chip-light:#FFEA92;
+            --chip-dark:#B8860B;
+            --font-color-primary: var(--text-primary);
+            --button-color: var(--accent-blue);
+            --card-color: var(--bg-dark-gray);
+        }
+    </style>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        html,body{height:100%}
+        body{
+            font-family:'Inter',sans-serif;
+            background:linear-gradient(145deg, var(--bg-dark) 0%, var(--bg-dark-gray) 100%);
+            color:var(--font-color-primary);
+            -webkit-font-smoothing:antialiased;
+            line-height:1.5;
+            display:flex;
+            overflow-x:hidden;
+        }
+        .hidden { display: none !important; }
+
+        /* ---------------------------------------------------- */
+        /* SIDEBAR (Responsive)                                 */
+        /* ---------------------------------------------------- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            background: linear-gradient(180deg, var(--bg-dark-gray) 0%, var(--bg-dark) 100%);
+            border-right: 1px solid var(--border);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        @media (min-width: 1025px) {
+            .sidebar {
+                position: static;
+                transform: translateX(0);
+                flex-shrink: 0;
+                width: 280px;
+                display: flex;
+            }
+        }
+
+        /* Sidebar internals */
+        .sidebar-header{
+            padding:20px 16px;
+            border-bottom:1px solid var(--border);
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+        }
+        .logo-container{display:flex;align-items:center;gap:10px}
+        .logo-img{width:32px;height:32px;border-radius:8px;object-fit:cover; background-color: var(--accent-yellow); color: var(--bg-dark); display: flex; align-items: center; justify-content: center; font-weight: bold;}
+        .logo-text{font-weight:700;font-size:18px;color:var(--accent-yellow);white-space:nowrap}
+        .sidebar-content{flex:1;overflow-y:auto;padding:16px}
+        .account-card{
+            background:var(--card-color);
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:16px;
+            margin-bottom:24px;
+            transition:border-color .2s;
+        }
+        .account-card:hover{border-color:var(--accent-blue)}
+        .account-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+        .account-title{font-size:13px;color:var(--text-secondary);font-weight:600;letter-spacing:.5px}
+        .account-actions{display:flex;gap:6px}
+        .account-action{background:none;border:none;color:var(--text-tertiary);cursor:pointer;padding:4px;border-radius:4px;transition:color .2s}
+        .account-action:hover{color:var(--accent-yellow)}
+        .balance-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px}
+        .balance-label{display:flex;align-items:center;gap:8px}
+        .balance-value{font-weight:600;color:var(--text-primary)}
+        .wallet-button{
+            width:100%;
+            margin-top:12px;
+            padding:10px;
+            border:1px solid var(--border);
+            border-radius:8px;
+            background:var(--bg-dark-gray);
+            color:var(--text-primary);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            font-size:13px;
+            cursor:pointer;
+            transition:all .2s;
+        }
+        .wallet-button:hover{
+            border-color:var(--accent-yellow);
+            color:var(--accent-yellow);
+            background:var(--highlight);
+        }
+        .menu-section{margin-bottom:24px}
+        .menu-title{
+            font-size:11px;
+            font-weight:700;
+            letter-spacing:.5px;
+            text-transform:uppercase;
+            color:var(--text-tertiary);
+            padding:8px 12px;
+            margin-bottom:4px;
+        }
+        .menu-list{list-style:none}
+        .menu-item{margin-bottom:2px}
+        .menu-link{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:10px 14px;
+            border-radius:8px;
+            text-decoration:none;
+            color:var(--text-secondary);
+            font-size:14px;
+            transition:all .2s;
+            position:relative;
+        }
+        .menu-link:hover{background:var(--highlight);color:var(--accent-yellow)}
+        .menu-link.active{
+            background:linear-gradient(90deg, var(--highlight), transparent);
+            color:var(--accent-yellow);
+            font-weight:600;
+        }
+        .menu-link.active::before{
+            content:'';
+            position:absolute;
+            left:0;
+            top:0;
+            bottom:0;
+            width:3px;
+            background:var(--accent-yellow);
+            border-radius:0 2px 2px 0;
+        }
+        .menu-icon{width:16px;height:16px}
+        .logout-section{
+            padding:16px;
+            border-top:1px solid var(--border);
+        }
+        .logout-link{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:10px 14px;
+            border-radius:8px;
+            color:var(--accent-red);
+            font-size:14px;
+            text-decoration:none;
+            transition:background .2s;
+        }
+        .logout-link:hover{background:rgba(255,90,90,.1)}
+
+        /* ---------------------------------------------------- */
+        /* MAIN LAYOUT (Flexbox)                                */
+        /* ---------------------------------------------------- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Overlay for mobile sidebar */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Header */
+        .header{
+            background:linear-gradient(90deg,var(--bg-dark-gray),var(--bg-dark));
+            border-bottom:1px solid var(--border);
+            height:64px;
+            padding:0 24px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            position:sticky;
+            top:0;
+            z-index:50;
+            backdrop-filter:blur(8px);
+        }
+
+        .header-left,.header-right{display:flex;align-items:center;gap:16px}
+        .page-title{font-size:20px;font-weight:700}
+        .page-subtitle{font-size:13px;color:var(--text-tertiary)}
+        .mobile-nav-toggle{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:36px;
+            height:36px;
+            border:1px solid var(--border);
+            border-radius:8px;
+            background:var(--bg-gray);
+            color:var(--text-secondary);
+            font-size:18px;
+            cursor:pointer;
+            transition:all .2s;
+        }
+        .mobile-nav-toggle:hover{
+            color:var(--accent-yellow);
+            border-color:var(--accent-yellow);
+            background:var(--highlight);
+        }
+        @media (min-width:1025px){
+            .mobile-nav-toggle{display:none}
+        }
+        .header-button,
+        .header-icon,
+        .user-menu{
+            display:flex;
+            align-items:center;
+            gap:6px;
+            padding:8px 12px;
+            border:1px solid var(--border);
+            border-radius:8px;
+            background:var(--bg-gray);
+            color:var(--text-secondary);
+            font-size:13px;
+            cursor:pointer;
+            transition:all .2s;
+        }
+        .header-button:hover,
+        .header-icon:hover,
+        .user-menu:hover{
+            background:var(--highlight);
+            color:var(--accent-yellow);
+            border-color:var(--accent-yellow);
+        }
+        .user-avatar{
+            width:32px;
+            height:32px;
+            border-radius:50%;
+            background:var(--accent-yellow);
+            color:#000;
+            font-weight:700;
+            display:flex;align-items:center;justify-content:center;
+        }
+        .notification-badge{
+            position:absolute;
+            top:-3px;right:-3px;
+            width:16px;height:16px;
+            background:var(--accent-red);
+            color:#fff;
+            font-size:10px;
+            font-weight:700;
+            border-radius:50%;
+            display:flex;align-items:center;justify-content:center;
+        }
+        .user-details{display:flex;flex-direction:column;line-height:1.2}
+        .user-name{font-weight:600}
+        .user-email{font-size:11px;color:var(--text-tertiary)}
+        @media (max-width:768px){
+            .header-right{gap:8px}
+            .header-button,
+            .user-details,
+            .header-right .user-menu > i{display:none}
+            .header-icon,
+            .user-menu{padding:6px}
+        }
+
+        /* Scrollable content wrapper */
+        .scrollable-content{
+            flex:1;
+            overflow-y:auto;
+        }
+
+        /* ---------------------------------------------------- */
+        /* CONTENT PAGES                                        */
+        /* ---------------------------------------------------- */
+        .page-content {
+            display: none;
+        }
+        .page-content.active {
+            display: block;
+        }
+        .app-container{
+            max-width:1200px;
+            margin:0 auto;
+            padding:24px;
+        }
+
+        /* ---------------------------------------------------- */
+        /* DASHBOARD GRID                                          */
+        /* ---------------------------------------------------- */
+        .content-grid{
+            display:grid;
+            grid-template-columns:1fr;
+            gap:24px;
+            margin-bottom:30px;
+        }
+        @media (min-width:1024px){
+            .content-grid{grid-template-columns:1.2fr 0.8fr}
+        }
+
+        /* Balances Section - REDESIGNED */
+        .balance-card-new {
+            background: linear-gradient(135deg, var(--card-color), #0e0e12);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            transition: border-color .2s;
+        }
+        .balance-card-new:hover { border-color: var(--accent-blue); }
+        .balance-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+        }
+        .balance-card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .balance-card-value {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+        }
+        .balance-card-change {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .balance-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .balance-breakdown-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .breakdown-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .breakdown-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .balance-actions-new {
+            display: flex;
+            gap: 16px;
+        }
+
+        /* UPDATED BUTTON STYLES */
+        .btn-action{
+            flex:1;
+            padding:14px;
+            border:none;
+            border-radius:12px;
+            font-weight:600;
+            cursor:pointer;
+            transition:all .2s ease-in-out;
+            box-shadow: 0 4px 10px rgba(0,0,0,.2);
+            background: var(--button-color);
+            color: #fff;
+        }
+        .btn-action:hover{
+            transform:translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,.4);
+        }
+        .btn-deposit{
+            background:linear-gradient(45deg, var(--button-color), #0056b3);
+        }
+        .btn-withdraw{
+            background:linear-gradient(45deg, var(--accent-red), #b32a35);
+        }
+        .btn-convert{
+            background:linear-gradient(45deg, #28a745, #1e7e34);
+        }
+
+        /* Cards Section */
+        .cards-section{
+            display:flex;
+            flex-direction:column;
+            background:linear-gradient(135deg,var(--card-color),#0e0e12);
+            border:1px solid var(--border);
+            border-radius:16px;
+            padding:24px;
+            transition:border-color .2s;
+        }
+        .cards-section:hover{border-color:var(--accent-yellow)}
+        .card-stack{
+            position:relative;
+            width:100%;
+            max-width:360px;
+            margin-left:auto;
+            margin-right:auto;
+            height:220px;
+            perspective:1000px;
+            margin-bottom:24px;
+        }
+        .virtual-card{
+            position:absolute;
+            inset:0;
+            border-radius:16px;
+            padding:20px;
+            color:#fff;
+            transform-style:preserve-3d;
+            transition:transform .6s cubic-bezier(.68,-.55,.27,1.55),box-shadow .3s, filter 0.3s;
+            cursor:pointer;
+            box-shadow:0 6px 20px rgba(0,0,0,.5);
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+        }
+        .virtual-card.frozen {
+            filter: grayscale(100%) brightness(0.7);
+        }
+        .virtual-card:hover{box-shadow:0 10px 30px rgba(0,0,0,.7)}
+        .virtual-card.is-active{box-shadow:0 0 5px var(--accent-yellow);}
+        .virtual-card-pattern{
+            position:absolute;
+            inset:0;
+            opacity:.15;
+            background-image:radial-gradient(circle at 2px 2px,#fff 1px,transparent 0);
+            background-size:20px 20px;
+            border-radius:16px;
+        }
+        .card-platinum{background:linear-gradient(135deg, #333, #111)}
+        .card-gold{background:linear-gradient(135deg, #F0B90B, #FCD535); color: #181A20}
+        .card-premium{background:linear-gradient(135deg, #1A237E, #5C6BC0)}
+        .btn-request-card{
+            width: 100%;
+            max-width: 360px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-yellow), #f0b90b);
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            display: block;
+            margin: 16px auto 0 auto;
+        }
+        .btn-request-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(252,213,53,.4)}
+        .btn-request-card:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .card-chip {
+            width: 40px;
+            height: 30px;
+        }
+
+        /* ---------------------------------------------------- */
+        /* TABLES                                                */
+        /* ---------------------------------------------------- */
+        .section-header{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            font-size:18px;
+            font-weight:700;
+            margin:32px 0 18px;
+        }
+        .section-header i{color:var(--accent-blue)}
+        .table-container{
+            background:linear-gradient(135deg,var(--card-color),#0e0e12);
+            border:1px solid var(--border);
+            border-radius:16px;
+            overflow:hidden;
+            margin-bottom:24px;
+            transition:border-color .2s;
+        }
+        .table-container:hover{border-color:var(--accent-blue)}
+        .table-controls{
+            display:flex;
+            flex-direction:column;
+            gap:16px;
+            padding:16px;
+        }
+        @media (min-width:768px){
+            .table-controls{flex-direction:row;justify-content:space-between;align-items:center}
+        }
+        .search-box{position:relative;width:100%}
+        @media (min-width:768px){.search-box{width:300px}}
+        .search-input{
+            width:100%;
+            padding:10px 16px 10px 40px;
+            background:var(--bg-gray);
+            border:1-solid var(--border);
+            border-radius:8px;
+            color:var(--text-primary);
+            font-size:14px;
+            outline:none;
+            transition:border .2s;
+        }
+        .search-input:focus{border-color:var(--accent-blue)}
+        .search-icon{
+            position:absolute;
+            left:12px;
+            top:50%;
+            transform:translateY(-50%);
+            color:var(--text-tertiary);
+            font-size:14px;
+        }
+        .table-tabs{
+            display:flex;
+            gap:6px;
+            background:var(--bg-gray);
+            padding:4px;
+            border-radius:8px;
+            width:fit-content;
+        }
+        .table-tab{
+            padding:8px 14px;
+            border-radius:6px;
+            font-size:13px;
+            font-weight:600;
+            cursor:pointer;
+            transition:all .2s;
+            color:var(--text-secondary);
+        }
+        .table-tab.active{
+            background:var(--bg-dark-gray);
+            color:var(--text-primary);
+            box-shadow:0 1px 3px rgba(0,0,0,.2);
+        }
+
+        /* Scrollable table */
+        .scrollable-table-wrapper{
+            max-height:480px;
+            overflow-y:auto;
+        }
+        ::-webkit-scrollbar{width:6px}
+        ::-webkit-scrollbar-track{background:var(--bg-dark-gray)}
+        ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+        ::-webkit-scrollbar-thumb:hover{background:var(--accent-blue)}
+
+        /* Table styling */
+        .crypto-table,.transaction-table{
+            width:100%;
+            border-collapse:collapse;
+            table-layout:fixed;
+        }
+        thead th{
+            background:var(--bg-gray);
+            color:var(--text-secondary);
+            padding:14px 12px;
+            font-size:12px;
+            font-weight:600;
+            text-transform:uppercase;
+            letter-spacing:.5px;
+            position:sticky;
+            top:0;
+            z-index:10;
+            border-bottom:1px solid var(--border);
+        }
+        tbody td{
+            padding:14px 12px;
+            font-size:13px;
+            border-bottom:1px solid var(--border);
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+        tbody tr:hover{background:var(--highlight)}
+        .asset{display:flex;align-items:center;gap:10px}
+        .asset-icon{width:24px;height:24px;border-radius:50%;object-fit:cover}
+        .asset-name{font-weight:600}
+        .asset-ticker{font-size:12px;color:var(--text-tertiary)}
+        .positive{color:var(--accent-green)}
+        .negative{color:var(--accent-red)}
+        .favorite-star{cursor:pointer;color:var(--text-tertiary);transition:color .2s}
+        .favorite-star:hover{color:var(--accent-yellow)}
+        .favorite-star.favorited{color:var(--accent-yellow)}
+        .status-completed{color:var(--accent-green)}
+        .status-pending{color:var(--accent-yellow)}
+        .status-failed{color:var(--accent-red)}
+        .status-blocked{color:var(--accent-red)}
+        .status-frozen{color:var(--accent-yellow)}
+        .status-reversed{color:var(--accent-blue)}
+
+        /* Pagination */
+        .pagination-controls{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:6px;
+            flex-wrap:wrap;
+            padding:14px;
+            border-top:1px solid var(--border);
+            background:var(--bg-dark-gray);
+        }
+        .pagination-button{
+            padding:6px 10px;
+            border:1px solid var(--border);
+            border-radius:6px;
+            background:transparent;
+            color:var(--text-secondary);
+            font-size:13px;
+            cursor:pointer;
+            min-width:32px;
+            display:flex;align-items:center;justify-content:center;
+        }
+        .pagination-button:hover:not(:disabled){
+            background:var(--accent-blue);
+            color:#fff;
+            border-color:var(--accent-blue);
+        }
+        .pagination-button:disabled{opacity:.4;cursor:not-allowed}
+        .pagination-button.active{
+            background:var(--accent-blue);
+            color:#fff;
+            border-color:var(--accent-blue);
+        }
+
+        /* Modal specific styles */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, var(--bg-dark-gray), #1e1e26);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            padding: 32px;
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        .modal-content.modal-lg {
+            max-width: 800px;
+        }
+        .modal-content.modal-xl {
+            max-width: 1024px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .modal-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .modal-close-btn:hover {
+            color: var(--accent-red);
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-gray);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--accent-yellow);
+        }
+        .form-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23a0a0b0" viewBox="0 0 16 16"><path d="M8 11L3 6h10z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+        }
+        .btn-submit-card {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-yellow), #f0b90b);
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 16px;
+        }
+        .btn-submit-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(252, 213, 53, 0.4);
+        }
+        .btn-secondary {
+            background: var(--bg-gray);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent-yellow);
+        }
+
+        /* Floating Admin Button */
+        .admin-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-yellow), #f0b90b);
+            color: #000;
+            border: none;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 150;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background 0.2s;
+        }
+        .admin-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 6px 20px rgba(252, 213, 53, 0.6);
+        }
+        .admin-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Admin Panel specific styles */
+        .admin-section {
+            margin-bottom: 24px;
+        }
+        .admin-section-header {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+        .admin-table-container {
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            width: 100%;
+            overflow-x: auto;
+        }
+        .admin-table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+        }
+        .admin-table th, .admin-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+        .admin-table th {
+            background-color: var(--bg-gray);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .admin-table td .btn-small {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-right: 8px;
+            white-space: nowrap;
+            border: none;
+        }
+        .admin-table td .btn-delete {
+            background-color: var(--accent-red);
+            color: #fff;
+        }
+        .admin-table td .btn-delete:hover {
+            background-color: #e04a4a;
+        }
+        .admin-table td .btn-edit, .admin-table td .btn-edit-name, .btn-edit-email {
+            background-color: var(--accent-blue);
+            color: #fff;
+        }
+        .admin-table td .btn-edit:hover, .admin-table td .btn-edit-name:hover, .btn-edit-email:hover {
+            background-color: #4a77e0;
+        }
+        .admin-table td .btn-password, .admin-table td .btn-pin {
+            background-color: var(--accent-yellow);
+            color: #000;
+        }
+        .admin-table td .btn-password:hover, .admin-table td .btn-pin:hover {
+            background-color: #f0b90b;
+        }
+        .admin-table td .btn-otp, .admin-table td .btn-accept {
+            background-color: var(--accent-green);
+            color: #000;
+        }
+        .admin-table td .btn-otp:hover, .admin-table td .btn-accept:hover {
+            background-color: #1aae86;
+        }
+        .admin-table td .btn-freeze {
+            background-color: var(--accent-blue);
+            color: #fff;
+        }
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .form-row > .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        @media (max-width: 640px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .form-row > .form-group {
+                margin-bottom: 16px;
+            }
+        }
+        .inline-field-with-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .otp-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .otp-input {
+            width: 100px;
+            padding: 6px 10px;
+            background: var(--bg-gray);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+        .qr-code-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 16px 0;
+            padding: 10px;
+            background: #fff;
+            border-radius: 8px;
+            width: 148px;
+            height: 148px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .notification-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-icon {
+            font-size: 16px;
+            color: var(--accent-blue);
+            margin-top: 4px;
+        }
+        .notification-content {
+            flex: 1;
+        }
+        .notification-message {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        .notification-time {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+        
+        /* Styles for Withdrawal Page */
+        .withdraw-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        @media (min-width: 1024px) {
+            .withdraw-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+        .method-card {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+        }
+        .method-card.selected {
+            border-color: var(--accent-yellow);
+            background-color: var(--highlight);
+        }
+        .method-card:hover:not(.selected) {
+            border-color: var(--accent-yellow);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .method-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .llm-advice-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: rgba(240, 185, 11, 0.1);
+            border: 1px solid rgba(240, 185, 11, 0.3);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .llm-advice-container.show { display: block; }
+        .llm-advice-container.loading {
+            text-align: center;
+            font-style: italic;
+            color: var(--text-secondary);
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        /* Styles for Cards Page */
+        .dashboard-card{background:var(--card-color);border:1px solid var(--border);border-radius:.75rem;}
+        .status-badge{display:inline-flex;align-items:center;padding:.25rem .625rem;border-radius:9999px;font-size:.75rem;font-weight:600;text-transform:capitalize;}
+        .status-badge.active{background:rgba(14,203,129,.2);color:var(--accent-green);}
+        .status-badge.pending{background:rgba(255,193,7,.2);color:#FFC107;}
+        .status-badge.inactive{background:rgba(246,70,93,.2);color:var(--accent-red);}
+        .status-badge.shipped{background:rgba(99,102,241,.2);color:#6366f1;}
+        .status-badge.blocked{background:rgba(100,116,139,.2);color:#64748b;}
+        .status-badge.virtual{background:rgba(234,236,239,.1);color:var(--text-primary);}
+        .progress-step{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;}
+        .progress-circle{width:3rem;height:3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--border);transition:.3s;}
+        .progress-circle.active{border-color:var(--accent-yellow);background:rgba(240,185,11,.2);}
+        .progress-line{flex:1;height:2px;background:var(--border);margin:0 .5rem;transition:.3s;}
+        .card-type-option{padding:1rem;border:2px solid var(--border);border-radius:.5rem;cursor:pointer;transition:.2s;}
+        .card-type-option.selected{border-color:var(--accent-yellow);background:rgba(240,185,11,.1);}
+        .virtual-card-container{position:relative; width:100%; aspect-ratio:16/10; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.68,-.55,.27,1.55),box-shadow .3s; cursor:pointer; border-radius:1rem;}
+        .virtual-card-container.flipped { transform: rotateY(180deg); }
+        .virtual-card-front,.virtual-card-back{position:absolute;width:100%;height:100%;inset:0;backface-visibility:hidden;border-radius:1rem;padding:1rem;display:flex;flex-direction:column;justify-content:space-between;}
+        .virtual-card-front{transform:rotateY(0deg);}
+        .virtual-card-back{transform:rotateY(180deg);}
+        .mag-stripe{height:3rem;background:#25282e;width:100%;margin-top:1rem;}
+        .signature-strip{height:2rem;background:#eaecef;width:70%;margin-left:auto;margin-right:auto;border-radius:.25rem;display:flex;align-items:center;justify-content:flex-end;padding-right:.5rem;color:#181a20;font-family:monospace;font-size:1rem;font-weight:600;}
+   
+        /* Custom Toggle Switch for Admin Panel */
+        .toggle-switch-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border);
+            transition: .2s;
+            border-radius: 26px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-primary);
+            transition: .2s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: var(--accent-yellow);
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+   
+    </style>
+</head>
+<body>
+    <!-- ------------- SIDEBAR ------------- -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div id="logo-img" class="logo-img">CIQ</div>
+                <span id="logo-text" class="logo-text">Chain-IQ</span>
+            </div>
+            <button class="mobile-nav-toggle close-toggle" id="close-sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-content">
+            <!-- Account Balance -->
+            <div class="account-card">
+                <div class="account-header">
+                    <span class="account-title">Account Balance</span>
+                    <div class="account-actions">
+                        <button class="account-action"><i class="fas fa-credit-card"></i></button>
+                        <button class="account-action"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+
+                <div class="balance-item">
+                    <div class="balance-label">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>Fiat Balance</span>
+                    </div>
+                    <div class="balance-value" id="sidebar-fiat-balance">$0.00</div>
+                </div>
+
+                <div class="balance-item">
+                    <div class="balance-label">
+                        <i class="fas fa-coins"></i>
+                        <span>Total Crypto Assets</span>
+                    </div>
+                    <div class="balance-value" id="sidebar-crypto-balance">$0.00</div>
+                </div>
+
+                <button class="wallet-button" id="wallet-button">
+                    <i class="fas fa-wallet"></i>
+                    <span>Wallet</span>
+                </button>
+            </div>
+
+            <!-- Main Menu -->
+            <div class="menu-section">
+                <h3 class="menu-title">Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="#" class="menu-link active" data-page="dashboard"><i class="fas fa-th-large menu-icon"></i><span class="menu-text">Dashboard</span></a></li>
+                    <li><a href="#" class="menu-link" data-page="crypto-assets"><i class="fas fa-chart-pie menu-icon"></i><span class="menu-text">Crypto Assets</span></a></li>
+                    <li><a href="#" class="menu-link" data-page="cards"><i class="fas fa-credit-card menu-icon"></i><span class="menu-text">Cards</span></a></li>
+                    <li><a href="#" class="menu-link" data-page="withdrawals"><i class="fas fa-money-bill-wave menu-icon"></i><span class="menu-text">Withdrawals</span></a></li>
+                    <li><a href="#" class="menu-link" data-page="transactions"><i class="fas fa-chart-line menu-icon"></i><span class="menu-text">Transaction History</span></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="logout-section">
+            <a href="#" class="logout-link">
+                <i class="fas fa-sign-out-alt menu-icon"></i>
+                <span class="menu-text">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ------------- MAIN CONTENT ------------- -->
+    <main class="main-content">
+        <header class="header" id="header">
+            <div class="header-left">
+                <!-- Mobile toggle button -->
+                <button class="mobile-nav-toggle open-toggle" id="mobile-nav-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h1 class="page-title" id="page-title">Dashboard</h1>
+                    <p class="page-subtitle" id="page-subtitle">Overview of your account</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="header-icon" id="notification-bell" style="position:relative">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notification-badge">0</span>
+                </div>
+                <div class="header-icon" id="language-switcher" style="position:relative">
+                    <i class="fas fa-globe"></i>
+                    <div id="language-dropdown" class="hidden absolute top-full right-0 mt-2 w-40 bg-gray-800 border border-gray-700 rounded-md shadow-lg z-20">
+                        <!-- Language options will be inserted here -->
+                    </div>
+                </div>
+                <div class="user-menu" id="user-menu-button" style="position:relative">
+                    <div class="user-avatar">JD</div>
+                    <i class="fas fa-chevron-down ml-2"></i>
+                    <div id="user-dropdown" class="hidden absolute top-full right-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-md shadow-lg z-20">
+                        <div class="p-4 border-b border-gray-700">
+                            <div class="font-semibold" id="dropdown-user-name">John Doe</div>
+                            <div class="text-sm text-gray-400" id="dropdown-user-email">john.doe@email.com</div>
+                        </div>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Profile</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Settings</a>
+                        <a href="#" id="logout-button" class="block px-4 py-2 text-sm text-red-400 hover:bg-gray-700">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Scrollable Content Area -->
+        <div class="scrollable-content">
+            <div class="app-container">
+
+                <!-- DASHBOARD PAGE -->
+                <div id="dashboard-page" class="page-content active">
+                    <!-- Balances & Cards -->
+                    <div class="content-grid">
+                        <!-- Balances -->
+                        <div class="balance-card-new">
+                            <div class="balance-card-header">
+                                <div>
+                                    <span class="text-xs text-slate-400 font-semibold uppercase tracking-wide">Total Account Balance</span>
+                                    <div class="balance-card-value text-slate-50" id="total-balance-value">$0.00</div>
+                                </div>
+                                <div class="balance-card-change positive">
+                                    <i class="fas fa-arrow-up text-sm"></i>
+                                    <span>+2.34% (24h)</span>
+                                </div>
+                            </div>
+
+                            <div class="balance-breakdown">
+                                <div class="balance-breakdown-item">
+                                    <div class="breakdown-label">
+                                        <i class="fas fa-coins text-accent-yellow"></i>
+                                        <span>Crypto Assets</span>
+                                    </div>
+                                    <div class="breakdown-value text-accent-yellow" id="crypto-balance-value">$0.00</div>
+                                </div>
+                                <div class="balance-breakdown-item">
+                                    <div class="breakdown-label">
+                                        <i class="fas fa-dollar-sign text-accent-green"></i>
+                                        <span>Fiat Balance</span>
+                                    </div>
+                                    <div class="breakdown-value text-accent-green" id="fiat-balance-value">$0.00</div>
+                                </div>
+                            </div>
+
+                            <div class="balance-actions-new">
+                                <button class="btn-action btn-deposit" id="deposit-btn">
+                                    <i class="fas fa-arrow-down text-sm mr-2"></i>
+                                    Deposit
+                                </button>
+                                <button class="btn-action btn-withdraw" id="withdraw-btn">
+                                    <i class="fas fa-arrow-up text-sm mr-2"></i>
+                                    Withdraw
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Virtual Cards -->
+                        <div class="cards-section">
+                            <div class="card-stack" id="cardStack">
+                                <!-- Card templates will be dynamically inserted here by JS -->
+                            </div>
+                            <button class="btn-request-card" id="card-actions-btn">Card Actions</button>
+                        </div>
+                    </div>
+
+                    <!-- Crypto Assets -->
+                    <div id="dashboard-crypto-table-container">
+                        <!-- The reusable crypto table will be injected here by JS -->
+                    </div>
+
+                    <!-- Transaction History -->
+                    <div id="dashboard-transaction-table-container">
+                         <!-- The reusable transaction table will be injected here by JS -->
+                    </div>
+                </div>
+
+                <!-- Crypto Assets Page -->
+                <div id="crypto-assets-page" class="page-content hidden">
+                    <!-- Crypto Wallet Features -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 my-6">
+                        <div class="table-container p-6">
+                            <h3 class="text-xl font-bold mb-4">Wallet Actions</h3>
+                            <div class="balance-breakdown mb-4">
+                                <div class="balance-breakdown-item">
+                                    <div class="breakdown-label"><i class="fas fa-coins text-accent-yellow"></i><span>Crypto Assets</span></div>
+                                    <div class="breakdown-value text-accent-yellow" id="crypto-page-crypto-balance">$0.00</div>
+                                </div>
+                                <div class="balance-breakdown-item">
+                                    <div class="breakdown-label"><i class="fas fa-dollar-sign text-accent-green"></i><span>Fiat Balance</span></div>
+                                    <div class="breakdown-value text-accent-green" id="crypto-page-fiat-balance">$0.00</div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="crypto-page-asset-select" class="form-label">Select Asset for Details</label>
+                                <select id="crypto-page-asset-select" class="form-select"></select>
+                            </div>
+                            <div class="flex gap-4">
+                                <button class="btn-action btn-deposit" id="crypto-page-deposit-btn">Deposit</button>
+                                <button class="btn-action btn-withdraw" id="crypto-page-withdraw-btn">Withdraw</button>
+                            </div>
+                        </div>
+
+                        <!-- Asset Conversion -->
+                        <div class="table-container p-6">
+                             <h3 class="text-xl font-bold mb-4">Convert Assets</h3>
+                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                                <div class="form-group mb-0">
+                                    <label for="convert-from-asset" class="form-label">From</label>
+                                    <select id="convert-from-asset" class="form-select"></select>
+                                </div>
+                                 <div class="form-group mb-0">
+                                    <label for="convert-to-asset" class="form-label">To</label>
+                                    <select id="convert-to-asset" class="form-select"></select>
+                                </div>
+                             </div>
+                             <div class="form-group mt-4">
+                                <label for="convert-amount" class="form-label">Amount</label>
+                                <input type="number" id="convert-amount" class="form-input" placeholder="0.00">
+                             </div>
+                             <div id="conversion-result" class="text-center text-lg font-semibold my-2"></div>
+                             <button class="btn-action btn-convert w-full" id="convert-btn">Convert</button>
+                        </div>
+                    </div>
+
+                    <!-- Assets Table (Inherited) -->
+                    <div id="crypto-assets-page-table-container"></div>
+
+                    <!-- Transaction History Table (Inherited) -->
+                    <div id="crypto-assets-page-tx-table-container"></div>
+                </div>
+
+                <!-- Cards Page -->
+                <div id="cards-page" class="page-content hidden">
+                     <!-- Stats Row -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="dashboard-card p-4"><div class="text-sm text-text-secondary">Total Cards</div><div class="text-2xl font-bold" id="total-cards-page">0</div></div>
+                        <div class="dashboard-card p-4"><div class="text-sm text-text-secondary">Active</div><div class="text-2xl font-bold text-green-400" id="active-cards-page">0</div></div>
+                        <div class="dashboard-card p-4"><div class="text-sm text-text-secondary">Pending</div><div class="text-2xl font-bold text-yellow-400" id="pending-cards-page">0</div></div>
+                        <div class="dashboard-card p-4"><div class="text-sm text-text-secondary">Inactive</div><div class="text-2xl font-bold text-red-400" id="inactive-cards-page">0</div></div>
+                    </div>
+
+                    <!-- Top Row: Cards and Management -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+                        <!-- Left Column: Interactive Card Stack -->
+                        <div class="cards-section">
+                             <div class="card-stack" id="cardStackPage">
+                                <!-- Card templates will be dynamically inserted here by JS -->
+                            </div>
+                             <!-- Deposit and Withdraw Buttons -->
+                            <div class="flex gap-4 mt-4">
+                                <button id="cards-page-deposit-btn" class="btn-action btn-deposit w-full">Details</button>
+                                <button id="cards-page-withdraw-btn" class="btn-action btn-withdraw w-full">Withdraw</button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Management -->
+                        <div class="dashboard-card p-6 flex flex-col">
+                            <h2 class="text-xl font-semibold mb-4">Card Management</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                <button class="btn-secondary h-12 rounded-lg flex items-center justify-center gap-2" id="freezeCardBtn"><i class="fas fa-snowflake"></i><span>Freeze</span></button>
+                                <button class="btn-secondary h-12 rounded-lg flex items-center justify-center gap-2" id="showDetailsBtn"><i class="fas fa-eye"></i><span>Details</span></button>
+                                <button class="btn-secondary h-12 rounded-lg flex items-center justify-center gap-2" id="setPinBtn"><i class="fas fa-key"></i><span>Set PIN</span></button>
+                                <button class="btn-secondary h-12 rounded-lg flex items-center justify-center gap-2" id="viewLimitsBtn"><i class="fas fa-tachometer-alt"></i><span>Limits</span></button>
+                            </div>
+                            <!-- Request Button (Full Width) -->
+                            <button class="btn-request-card w-full max-w-none mt-auto" id="requestNewBtn">Request New Card</button>
+                        </div>
+                    </div>
+
+                    <!-- All Cards List (Full Width) -->
+                    <div class="dashboard-card p-6">
+                        <h2 class="text-xl font-semibold mb-4">All Cards (<span id="all-cards-count">0</span>)</h2>
+                        <div id="all-cards-list" class="space-y-3 max-h-[420px] overflow-y-auto"></div>
+                    </div>
+                </div>
+
+
+                <!-- Withdrawals Page -->
+                <div id="withdrawals-page" class="page-content hidden">
+                    <div class="withdraw-grid">
+                        <div class="space-y-6">
+                            <!-- Withdrawal Method Card -->
+                            <div class="table-container p-6">
+                                <h3 class="text-xl font-bold mb-4">Withdrawal Method</h3>
+                                <div class="method-card-grid">
+                                    <div class="method-card" data-method="bank">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <i class="fas fa-university text-yellow-400 text-2xl"></i>
+                                            <span class="font-semibold">Bank Transfer</span>
+                                        </div>
+                                        <div class="text-sm text-gray-400 space-y-1">
+                                            <div>Fee: $5.00</div>
+                                            <div>Time: 1-3 business days</div>
+                                            <div>Min: $100.00</div>
+                                        </div>
+                                    </div>
+                                    <div class="method-card" data-method="card">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <i class="fas fa-credit-card text-yellow-400 text-2xl"></i>
+                                            <span class="font-semibold">Card Withdrawal</span>
+                                        </div>
+                                        <div class="text-sm text-gray-400 space-y-1">
+                                            <div>Fee: 2.5%</div>
+                                            <div>Time: Instant</div>
+                                            <div>Min: $10.00</div>
+                                        </div>
+                                    </div>
+                                    <div class="method-card" data-method="crypto">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <i class="fab fa-bitcoin text-yellow-400 text-2xl"></i>
+                                            <span class="font-semibold">Crypto Address</span>
+                                        </div>
+                                        <div class="text-sm text-gray-400 space-y-1">
+                                            <div>Fee: Network fee</div>
+                                            <div>Time: 10-30 minutes</div>
+                                            <div>Min: $50.00</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                
+                            <!-- Security Verification Card -->
+                            <div class="table-container p-6">
+                               <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-shield-alt"></i> Security Verification</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="p-4 rounded-lg bg-gray-800">
+                                        <div class="flex items-center gap-2 mb-2 text-green-400">
+                                            <i class="fas fa-check-circle"></i>
+                                            <span class="font-semibold">Company Security</span>
+                                        </div>
+                                        <div class="text-sm text-gray-400">Protected under financial regulations</div>
+                                    </div>
+                                    <div class="p-4 rounded-lg bg-gray-800">
+                                        <div class="flex items-center gap-2 mb-2 text-green-400">
+                                            <i class="fas fa-check-circle"></i>
+                                            <span class="font-semibold">KYC Verification</span>
+                                        </div>
+                                        <div class="text-sm text-gray-400">KYC Verified</div>
+                                    </div>
+                                </div>
+                                <div class="text-sm text-gray-400 mt-4">All withdrawals are secured by our compliance protocols and require KYC verification.</div>
+                            </div>
+                        </div>
+                
+                        <div class="space-y-6">
+                            <!-- Withdrawal Limits Card -->
+                            <div class="table-container p-6">
+                                <h3 class="text-xl font-bold mb-4">Withdrawal Limits</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-400">Fiat Limit</span>
+                                        <span id="fiat-limit">$2,000,000.00</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-400">Crypto Limit</span>
+                                        <span id="crypto-limit">100.00000000 BTC</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-400">Fiat Used</span>
+                                        <span class="text-yellow-400" id="fiat-used">$0.00</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div class="bg-yellow-400 h-2 rounded-full" id="fiat-progress-bar" style="width: 0%;"></div>
+                                    </div>
+                                    <div class="text-xs text-gray-500" id="fiat-remaining">Remaining: $2,000,000.00</div>
+                                </div>
+                            </div>
+                
+                            <!-- Available Balances Card -->
+                            <div class="table-container p-6">
+                                <h3 class="text-xl font-bold mb-4">Available Balances</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center p-3 rounded-lg bg-gray-800">
+                                        <div>
+                                            <div class="font-semibold">USD</div>
+                                            <div class="text-sm text-gray-400">Fiat Currency</div>
+                                        </div>
+                                        <div class="font-semibold" id="display-fiat-balance">$0.00</div>
+                                    </div>
+                                    <div class="flex justify-between items-center p-3 rounded-lg bg-gray-800">
+                                        <div>
+                                            <div class="font-semibold">USD</div>
+                                            <div class="text-sm text-gray-400">Total Crypto Assets</div>
+                                        </div>
+                                        <div class="font-semibold" id="display-crypto-balance">$0.00</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Transaction History Table (Inherited from Dashboard) -->
+                    <div id="withdrawals-page-tx-table-container" class="mt-6"></div>
+                </div>
+                
+                <!-- Transaction History Page -->
+                <div id="transactions-page" class="page-content hidden">
+                    <div class="table-container">
+                        <div class="table-controls grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <select id="tx-filter-type" class="form-select">
+                                <option value="all">All Types</option>
+                                <option value="Deposit">Deposit</option>
+                                <option value="Withdrawal">Withdrawal</option>
+                                <option value="Trade">Trade</option>
+                            </select>
+                            <select id="tx-filter-asset" class="form-select">
+                                <option value="all">All Assets</option>
+                            </select>
+                            <input type="text" id="tx-filter-date" class="form-input" placeholder="Select Date Range">
+                            <button id="tx-filter-apply" class="btn-action">Apply Filters</button>
+                        </div>
+                    </div>
+                    <div id="transactions-page-table-container"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Floating Admin Button -->
+        <button class="admin-btn" id="open-admin-modal-btn">
+            <i class="fas fa-cogs fa-spin"></i>
+        </button>
+
+    </main>
+
+    <!-- ------------- MODAL 1 (Request Card) ------------- -->
+    <div class="modal" id="request-card-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Request a New Card</h2>
+                <button class="modal-close-btn" data-modal-id="request-card-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="card-request-form">
+                <div class="form-group">
+                    <label for="card-type" class="form-label">Card Type</label>
+                    <div class="relative">
+                        <select id="card-type" class="form-select">
+                            <option value="platinum">Platinum</option>
+                            <option value="gold">Gold</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="card-holder-name" class="form-label">Card Holder Name</label>
+                    <input type="text" id="card-holder-name" class="form-input" placeholder="e.g., John Doe" required />
+                </div>
+                <button type="submit" class="btn-submit-card">
+                    Submit Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ------------- MODAL 2 (Admin Panel) ------------- -->
+    <div class="modal" id="admin-panel-modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 class="modal-title">Admin Panel</h2>
+                <button class="modal-close-btn" data-modal-id="admin-panel-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Platform Design Section -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Platform Design</h3>
+                <form id="platform-design-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="app-name" class="form-label">App Name</label>
+                            <input type="text" id="app-name" class="form-input" />
+                        </div>
+                        <div class="form-group">
+                            <label for="logo-initials" class="form-label">Logo Initials</label>
+                            <input type="text" id="logo-initials" class="form-input" maxlength="3" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="logo-color" class="form-label">Logo & Highlight</label>
+                            <input type="color" id="logo-color" class="form-input" />
+                        </div>
+                        <div class="form-group">
+                            <label for="bg-color" class="form-label">Background Color</label>
+                            <input type="color" id="bg-color" class="form-input" />
+                        </div>
+                    </div>
+                     <div class="form-row">
+                        <div class="form-group">
+                            <label for="font-color" class="form-label">Font Color</label>
+                            <input type="color" id="font-color" class="form-input" />
+                        </div>
+                        <div class="form-group">
+                            <label for="btn-color" class="form-label">Button Color</label>
+                            <input type="color" id="btn-color" class="form-input" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="card-color" class="form-label">Card Color</label>
+                            <input type="color" id="card-color" class="form-input" />
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <button type="submit" class="btn-submit-card flex-1">Save Design</button>
+                        <button type="button" id="reset-design-btn" class="btn-submit-card btn-secondary flex-1">Reset to Default</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Card Customization Section -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Card Customization</h3>
+                <form id="card-customization-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="card-brand-name" class="form-label">Card Brand Name</label>
+                            <input type="text" id="card-brand-name" class="form-input" />
+                        </div>
+                    </div>
+                    <div id="card-type-settings"></div>
+                    <button type="submit" class="btn-submit-card">Save Card Settings</button>
+                </form>
+            </div>
+
+            <!-- Create User Section -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Create New User</h3>
+                <form id="create-user-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="new-user-name" class="form-label">Full Name</label>
+                            <input type="text" id="new-user-name" class="form-input" placeholder="e.g., Jane Smith" required />
+                        </div>
+                         <div class="form-group">
+                            <label for="new-user-email" class="form-label">Email</label>
+                            <input type="email" id="new-user-email" class="form-input" placeholder="e.g., jane@example.com" required />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="new-user-password" class="form-label">Password</label>
+                            <input type="password" id="new-user-password" class="form-input" placeholder="••••••••" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-role" class="form-label">Role</label>
+                            <select id="new-user-role" class="form-select">
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit-card">
+                        Create User
+                    </button>
+                </form>
+            </div>
+
+            <!-- Manage Admins -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Manage Admins</h3>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Password</th>
+                                <th>OTP</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-list-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Manage Users -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Manage Users</h3>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                         <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Password</th>
+                                <th>OTP</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-list-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+             <!-- Manage Crypto Balances -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Manage Crypto Balances</h3>
+                <form id="crypto-balance-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="crypto-asset-select" class="form-label">Asset</label>
+                            <select id="crypto-asset-select" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="crypto-balance-amount" class="form-label">Amount</label>
+                            <input type="number" step="any" id="crypto-balance-amount" class="form-input" placeholder="e.g., 0.5" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="crypto-balance-unit" class="form-label">Unit</label>
+                            <select id="crypto-balance-unit" class="form-select">
+                                <option value="crypto">Crypto</option>
+                                <option value="usd">USD</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit-card">Set Balance</button>
+                </form>
+            </div>
+
+            <!-- Manage Wallet Addresses -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Manage Wallet Addresses</h3>
+                <form id="wallet-address-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="wallet-asset-select" class="form-label">Asset</label>
+                            <select id="wallet-asset-select" class="form-select"></select>
+                        </div>
+                    </div>
+                    <div id="wallet-address-inputs"></div>
+                    <button type="submit" class="btn-submit-card">Save Addresses</button>
+                </form>
+            </div>
+
+            <!-- Manage Card Balances -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Manage Card Balances</h3>
+                <form id="card-balance-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="card-select" class="form-label">Card</label>
+                            <select id="card-select" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="card-balance-amount" class="form-label">Balance (USD)</label>
+                            <input type="number" step="any" id="card-balance-amount" class="form-input" placeholder="e.g., 1000.00" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit-card">Set Card Balance</button>
+                </form>
+            </div>
+
+            <!-- Add Transaction -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Add Transaction</h3>
+                <form id="add-transaction-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tx-asset" class="form-label">Asset</label>
+                            <select id="tx-asset" class="form-select"></select>
+                        </div>
+                         <div class="form-group">
+                            <label for="tx-type" class="form-label">Type</label>
+                            <select id="tx-type" class="form-select">
+                                <option>Deposit</option>
+                                <option>Withdrawal</option>
+                                <option>Trade</option>
+                            </select>
+                        </div>
+                    </div>
+                     <div class="form-row">
+                        <div class="form-group">
+                            <label for="tx-amount" class="form-label">Amount</label>
+                            <input type="text" id="tx-amount" class="form-input" placeholder="+0.5 BTC" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="tx-fee" class="form-label">Fee</label>
+                            <input type="text" id="tx-fee" class="form-input" placeholder="0.0001 BTC" required />
+                        </div>
+                         <div class="form-group">
+                            <label for="tx-status" class="form-label">Status</label>
+                            <select id="tx-status" class="form-select">
+                                <option>Completed</option>
+                                <option>Pending</option>
+                                <option>Failed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit-card">Add Transaction</button>
+                </form>
+            </div>
+
+            <!-- Manage Withdrawals -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Manage Withdrawals</h3>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                         <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Asset</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="withdrawal-list-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Card Assignment Section -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Direct Card Assignment</h3>
+                <form id="direct-assign-card-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="assign-direct-user" class="form-label">User</label>
+                            <select id="assign-direct-user" class="form-select" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="assign-direct-name" class="form-label">Cardholder Name</label>
+                            <input type="text" id="assign-direct-name" class="form-input" placeholder="e.g., John Doe" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="assign-direct-number" class="form-label">Card Number</label>
+                        <input type="text" id="assign-direct-number" class="form-input" placeholder="16-digit card number" required maxlength="16" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="assign-direct-expiry" class="form-label">Expiry Date (MM/YY)</label>
+                            <input type="text" id="assign-direct-expiry" class="form-input" placeholder="MM/YY" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="assign-direct-cvv" class="form-label">CVV</label>
+                            <input type="text" id="assign-direct-cvv" class="form-input" placeholder="123" required maxlength="3" />
+                        </div>
+                        <div class="form-group">
+                            <label for="assign-direct-type" class="form-label">Card Type</label>
+                            <select id="assign-direct-type" class="form-select" required>
+                                <option value="platinum">Platinum</option>
+                                <option value="gold">Gold</option>
+                                <option value="premium">Premium</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit-card">Assign Card</button>
+                </form>
+            </div>
+
+            <!-- Card Requests Section -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Card Requests</h3>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Card Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="card-requests-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Manage Cards -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Manage Cards</h3>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                         <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Card Number</th>
+                                <th>PIN</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="card-management-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- NEW: Display Settings Section -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Display Settings</h3>
+                <div class="form-group">
+                    <div class="toggle-switch-container">
+                        <label for="enable-stacked-view-toggle" class="form-label mb-0">Enable Stacked View</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enable-stacked-view-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group" id="stacked-view-options">
+                    <label for="stacked-card-count" class="form-label">Number of Cards in Stack</label>
+                    <select id="stacked-card-count" class="form-select">
+                        <option value="all">All</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                    <div id="stacked-card-selector-group" class="mt-4 hidden">
+                        <label class="form-label">Select Cards for Stack</label>
+                        <div id="stacked-card-checkboxes"></div>
+                    </div>
+                </div>
+                <hr class="border-gray-700 my-4">
+                <div class="form-group">
+                    <div class="toggle-switch-container">
+                        <label for="lock-card-requests-toggle" class="form-label mb-0">Lock Card Requests</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="lock-card-requests-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group hidden" id="lock-reason-group">
+                    <label for="lock-reason-select" class="form-label">Reason for Locking Card Requests</label>
+                    <select id="lock-reason-select" class="form-select">
+                        <option value="kyc">Complete KYC first</option>
+                        <option value="submitted">Card Request already submitted</option>
+                        <option value="blocked">Blocked or restricted from applying</option>
+                        <option value="review">Account under review</option>
+                        <option value="custom">Custom message</option>
+                    </select>
+                </div>
+                <div class="form-group hidden" id="custom-lock-message-group">
+                    <label for="custom-lock-message" class="form-label">Custom Message</label>
+                    <textarea id="custom-lock-message" class="form-textarea" rows="3" placeholder="Enter custom message for users..."></textarea>
+                </div>
+            </div>
+
+            <!-- Send Notification -->
+            <div class="admin-section">
+                <h3 class="admin-section-header">Send Notification</h3>
+                <form id="send-notification-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="notification-user-select" class="form-label">User</label>
+                            <select id="notification-user-select" class="form-select"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="notification-message-input" class="form-label">Message</label>
+                        <textarea id="notification-message-input" class="form-input" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit-card">Send Notification</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ------------- Other Modals (Set Password, Edit Name/Email, Notification, Assign Card, Set PIN) ------------- -->
+    <div class="modal" id="set-password-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Set Password for <span id="password-user-name"></span></h2>
+                <button class="modal-close-btn" data-modal-id="set-password-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="set-password-form">
+                <div class="form-group">
+                    <label for="new-password" class="form-label">New Password</label>
+                    <input type="password" id="new-password" class="form-input" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn-submit-card">Save New Password</button>
+            </form>
+        </div>
+    </div>
+    <div class="modal" id="edit-name-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Name for <span id="edit-name-user-name"></span></h2>
+                <button class="modal-close-btn" data-modal-id="edit-name-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="edit-name-form">
+                <div class="form-group">
+                    <label for="edit-user-name" class="form-label">New Name</label>
+                    <input type="text" id="edit-user-name" class="form-input" required />
+                </div>
+                <button type="submit" class="btn-submit-card">Save Name</button>
+            </form>
+        </div>
+    </div>
+    <div class="modal" id="edit-email-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Email for <span id="edit-email-user-email"></span></h2>
+                <button class="modal-close-btn" data-modal-id="edit-email-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="edit-email-form">
+                <div class="form-group">
+                    <label for="edit-user-email" class="form-label">New Email</label>
+                    <input type="email" id="edit-user-email" class="form-input" required />
+                </div>
+                <button type="submit" class="btn-submit-card">Save Email</button>
+            </form>
+        </div>
+    </div>
+    <div class="modal" id="notification-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="notification-title"></h2>
+                <button class="modal-close-btn" data-modal-id="notification-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <p id="notification-message" class="text-sm text-center text-secondary"></p>
+        </div>
+    </div>
+    <!-- Deposit Modal -->
+    <div class="modal" id="deposit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Deposit Crypto</h2>
+                <button class="modal-close-btn" data-modal-id="deposit-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label for="deposit-asset-select" class="form-label">Select Asset</label>
+                <select id="deposit-asset-select" class="form-select"></select>
+            </div>
+            <div class="text-center">
+                <div id="deposit-qr-code" class="qr-code-container"></div>
+                <p class="text-sm text-secondary mt-2">Scan QR code or copy address below</p>
+                <input type="text" id="deposit-address" class="form-input text-center mt-2" readonly />
+                <button id="generate-address-btn" class="btn-submit-card mt-4">Generate New Address</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdraw-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Withdraw Crypto</h2>
+                <button class="modal-close-btn" data-modal-id="withdraw-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="withdraw-form">
+                <div class="form-group">
+                    <label for="withdraw-asset-select" class="form-label">Select Asset</label>
+                    <select id="withdraw-asset-select" class="form-select"></select>
+                </div>
+                <div class="form-group">
+                    <label for="withdraw-amount" class="form-label">Amount</label>
+                    <input type="number" step="any" id="withdraw-amount" class="form-input" required />
+                </div>
+                <div class="form-group">
+                    <label for="withdraw-address" class="form-label">Recipient Address</label>
+                    <input type="text" id="withdraw-address" class="form-input" required />
+                </div>
+                <button type="submit" class="btn-submit-card">Submit Withdrawal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div class="modal" id="notifications-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Notifications</h2>
+                <button class="modal-close-btn" data-modal-id="notifications-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <ul class="notification-list" id="notification-list">
+                <!-- Notifications will be dynamically inserted here -->
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Assign/Edit Card Modal -->
+    <div class="modal" id="assign-card-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="assign-card-modal-title">Assign Card</h2>
+                <button class="modal-close-btn" data-modal-id="assign-card-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="assign-card-form">
+                <input type="hidden" id="assign-card-id">
+                <input type="hidden" id="assign-card-request-id">
+                <div class="form-group">
+                    <label for="assign-card-user" class="form-label">User</label>
+                    <select id="assign-card-user" class="form-select" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="assign-card-type" class="form-label">Card Type</label>
+                    <select id="assign-card-type" class="form-select" required>
+                        <option value="platinum">Platinum</option>
+                        <option value="gold">Gold</option>
+                        <option value="premium">Premium</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assign-card-number" class="form-label">Card Number</label>
+                    <input type="text" id="assign-card-number" class="form-input" placeholder="Enter 16-digit card number" required maxlength="16" />
+                </div>
+                <button type="submit" class="btn-submit-card">Save Card</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Set PIN Modal (User & Admin) -->
+    <div class="modal" id="set-pin-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Set PIN for Card <span id="pin-card-number"></span></h2>
+                <button class="modal-close-btn" data-modal-id="set-pin-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="set-pin-form">
+                <input type="hidden" id="set-pin-card-id">
+                <div class="form-group">
+                    <label for="new-pin" class="form-label">New PIN (4 digits)</label>
+                    <input type="password" id="new-pin" class="form-input" placeholder="••••" required maxlength="4" pattern="\d{4}" />
+                </div>
+                <div class="form-group" id="confirm-pin-group">
+                    <label for="confirm-pin" class="form-label">Confirm New PIN</label>
+                    <input type="password" id="confirm-pin" class="form-input" placeholder="••••" required maxlength="4" pattern="\d{4}" />
+                </div>
+                <button type="submit" class="btn-submit-card">Set PIN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Withdrawal Details Modal -->
+    <div class="modal" id="withdrawal-details-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="withdrawal-details-modal-title">Withdrawal Details</h2>
+                <button class="modal-close-btn" data-modal-id="withdrawal-details-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="withdrawal-details-modal-content">
+                <!-- Dynamic content will be injected here -->
+            </div>
+            <div class="flex gap-4 mt-4">
+                <button class="btn-submit-card flex-1" id="initiate-withdrawal-btn">Initiate Withdrawal</button>
+                <button class="btn-submit-card btn-secondary flex-1" id="get-advice-btn">Get Advice <i class="fas fa-magic"></i></button>
+            </div>
+            <div id="llm-advice-output" class="llm-advice-container"></div>
+        </div>
+    </div>
+    
+    <!-- Cards Page Modals -->
+    <div id="card-details-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 class="modal-title flex items-center gap-2"><i class="fas fa-credit-card text-yellow-400"></i>Card Details</h2>
+                <button class="modal-close-btn" data-modal-id="card-details-modal">&times;</button>
+            </div>
+            <div class="grid gap-4">
+                <div class="relative w-full max-w-md mx-auto" style="aspect-ratio: 16/10;">
+                    <div class="virtual-card-container" id="details-card-flipper" onclick="this.classList.toggle('flipped')">
+                        <div class="virtual-card-front p-5" id="details-card-front">
+                            <!-- front content set by JS -->
+                        </div>
+                        <div class="virtual-card-back p-5" id="details-card-back">
+                            <!-- back content set by JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between mt-2"><span class="text-text-secondary text-sm">Card Number: <span id="cd-full-number" class="font-mono"></span></span><button class="btn-secondary px-4 py-2 rounded-lg text-sm" onclick="copyToClipboard('cd-full-number')"><i class="fas fa-copy"></i> Copy</button></div>
+                <div class="grid md:grid-cols-2 gap-4 text-sm mt-4">
+                    <div><label class="text-text-secondary">Tier</label><div id="cd-tier" class="font-medium capitalize"></div></div>
+                    <div><label class="text-text-secondary">Card Type</label><div id="cd-physical-status" class="font-medium capitalize"></div></div>
+                    <div><label class="text-text-secondary">Limits</label><div id="cd-limits" class="font-medium"></div></div>
+                    <div><label class="text-text-secondary">Status</label><div id="cd-status" class="status-badge"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW: Modal for Locked Card Request Reason -->
+    <div class="modal" id="lock-reason-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Card Request Unavailable</h2>
+                <button class="modal-close-btn" data-modal-id="lock-reason-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <p id="lock-reason-message" class="text-base text-center text-secondary"></p>
+        </div>
+    </div>
+    
+    <!-- NEW: Modal for Card Limits -->
+    <div class="modal" id="card-limits-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Card Limits</h2>
+                <button class="modal-close-btn" data-modal-id="card-limits-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="card-limits-content"></div>
+        </div>
+    </div>
+    
+    <!-- NEW: Modal for Admin to Set Card Limits -->
+    <div class="modal" id="set-card-limits-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Set Card Limits</h2>
+                <button class="modal-close-btn" data-modal-id="set-card-limits-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="set-card-limits-form">
+                <input type="hidden" id="set-limits-card-id">
+                <div class="form-group">
+                    <label for="limit-daily" class="form-label">Daily Limit</label>
+                    <input type="number" id="limit-daily" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="limit-monthly" class="form-label">Monthly Limit</label>
+                    <input type="number" id="limit-monthly" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="limit-contactless" class="form-label">Contactless Limit</label>
+                    <input type="number" id="limit-contactless" class="form-input" required>
+                </div>
+                <button type="submit" class="btn-submit-card">Save Limits</button>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        /* ---------- SIDEBAR SLIDE-OUT TOGGLE ---------- */
+        const sidebar = document.getElementById('sidebar');
+        const mobileNavToggle = document.getElementById('mobile-nav-toggle');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const closeSidebarBtn = document.getElementById('close-sidebar');
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('active');
+            sidebarOverlay.classList.toggle('active');
+        }
+
+        mobileNavToggle.addEventListener('click', toggleSidebar);
+        closeSidebarBtn.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1025) {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+            }
+        });
+
+        /* ---------- PAGE CONTENT SWITCHING ---------- */
+        const pageLinks = document.querySelectorAll('.menu-link');
+        const pageContents = document.querySelectorAll('.page-content');
+        const pageTitle = document.getElementById('page-title');
+        const pageSubtitle = document.getElementById('page-subtitle');
+
+        const pageMap = {
+            'dashboard': { title: 'Dashboard', subtitle: 'Overview of your account' },
+            'crypto-assets': { title: 'Crypto Assets', subtitle: 'Overview of your crypto assets' },
+            'cards': { title: 'Cards', subtitle: 'Manage your cards and finances' },
+            'withdrawals': { title: 'Withdrawals', subtitle: 'Manage your fund withdrawals' },
+            'transactions': { title: 'Transaction History', subtitle: 'Your recent transactions' },
+        };
+
+        function showPage(pageId) {
+            if (pageMap[pageId]) {
+                pageTitle.textContent = pageMap[pageId].title;
+                pageSubtitle.textContent = pageMap[pageId].subtitle;
+            }
+            pageContents.forEach(page => {
+                page.classList.remove('active');
+                page.classList.add('hidden');
+            });
+            const currentPage = document.getElementById(`${pageId}-page`);
+            if (currentPage) {
+                currentPage.classList.add('active');
+                currentPage.classList.remove('hidden');
+            }
+             // Highlight the correct menu link
+            pageLinks.forEach(link => {
+                link.classList.toggle('active', link.dataset.page === pageId);
+            });
+            
+            // Trigger table renders on page switch
+            if (pageId === 'crypto-assets') {
+                renderCryptoAssetsPage();
+            } else if (pageId === 'transactions') {
+                renderTransactionsPage();
+            } else if (pageId === 'withdrawals') {
+                renderWithdrawalsPage();
+            }
+        }
+
+        pageLinks.forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                const pageId = link.dataset.page;
+                showPage(pageId);
+                if (window.innerWidth < 1025) {
+                    toggleSidebar();
+                }
+            });
+        });
+        
+        // Link Wallet button to Crypto Assets page
+        document.getElementById('wallet-button').addEventListener('click', () => {
+            showPage('crypto-assets');
+        });
+
+        /* ---------- MODAL LOGIC ---------- */
+        function setupModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            });
+            document.querySelectorAll('[data-modal-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById(btn.dataset.modalId).classList.remove('active');
+                });
+            });
+             document.getElementById('card-actions-btn').addEventListener('click', () => {
+                showPage('cards');
+            });
+             document.getElementById('requestNewBtn').addEventListener('click', () => {
+                document.getElementById('request-card-modal').classList.add('active');
+            });
+            document.getElementById('open-admin-modal-btn').addEventListener('click', () => {
+                document.getElementById('admin-panel-modal').classList.add('active');
+            });
+             // Deposit button functionality
+            const openDepositModal = () => document.getElementById('deposit-modal').classList.add('active');
+            document.getElementById('deposit-btn').addEventListener('click', openDepositModal);
+            document.getElementById('crypto-page-deposit-btn').addEventListener('click', openDepositModal);
+
+            document.getElementById('withdraw-btn').addEventListener('click', () => {
+                showPage('withdrawals');
+            });
+            document.getElementById('notification-bell').addEventListener('click', () => {
+                document.getElementById('notifications-modal').classList.add('active');
+                renderNotifications();
+            });
+        }
+
+        function showNotification(title, message) {
+            document.getElementById('notification-title').textContent = title;
+            document.getElementById('notification-message').textContent = message;
+            document.getElementById('notification-modal').classList.add('active');
+            setTimeout(() => {
+                 document.getElementById('notification-modal').classList.remove('active');
+            }, 3000);
+        }
+
+        /* ---------- DATA STORE ---------- */
+        let cryptoData = [
+            // Existing assets
+            { id: 'bitcoin', asset: 'Bitcoin', ticker: 'BTC', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/btc.png', price: 0, change: 0, balance: 0.03, addresses: ['1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', '1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2', '1J7mdg5rbQyUHENYdx39WVWK7fsLpEoXZy'] },
+            { id: 'ethereum', asset: 'Ethereum', ticker: 'ETH', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/eth.png', price: 0, change: 0, balance: 0.4, addresses: ['0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe', '0x225555a867495933446684E2b4A2755104A41E1A', '0x336666a867495933446684E2b4A2755104A41E1A'] },
+            { id: 'binancecoin', asset: 'BNB', ticker: 'BNB', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/bnb.png', price: 0, change: 0, balance: 2, addresses: ['bnb136ns6lfw4s5g68weua029l4hsx4kpjz4g2g4gq', 'bnb1a2s3d4f5g6h7j8k9l0p1o2i3u4y5t6r7e8w9q', 'bnb1z2x3c4v5b6n7m8q9w0e1r2t3y4u5i6o7p8s9d'] },
+            { id: 'solana', asset: 'Solana', ticker: 'SOL', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/sol.png', price: 0, change: 0, balance: 5, addresses: ['So11111111111111111111111111111111111111112', 'So22222222222222222222222222222222222222222', 'So33333333333333333333333333333333333333333'] },
+            { id: 'cardano', asset: 'Cardano', ticker: 'ADA', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/ada.png', price: 0, change: 0, balance: 50, addresses: ['addr1q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z', 'addr1q9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z', 'addr1q0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z'] },
+            { id: 'tron', asset: 'Tron', ticker: 'TRX', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/trx.png', price: 0, change: 0, balance: 1000, addresses: ['TPL2uTAm4tFdXnD2e6a4P2B123456789012345678', 'TPApr2uTAm4tFdXnD2e6a4P2Babcdefghijklm', 'TPBpr2uTAm4tFdXnD2e6a4P2Bnopqrstuvwxyz'] },
+            { id: 'tether', asset: 'USDT', ticker: 'USDT', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/usdt.png', price: 0, change: 0, balance: 500, addresses: ['TPL2uTAm4tFdXnD2e6a4P2B123456789012345678', 'TPApr2uTAm4tFdXnD2e6a4P2Babcdefghijklm', 'TPBpr2uTAm4tFdXnD2e6a4P2Bnopqrstuvwxyz'] },
+            { id: 'ripple', asset: 'XRP', ticker: 'XRP', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/xrp.png', price: 0, change: 0, balance: 200, addresses: ['rP12345678901234567890123456789012345', 'rPabcdefghijklmnopqrstuvwxyz123456789', 'rPnopqrstuvwxyzabcdefghijklm123456789'] },
+            { id: 'dogecoin', asset: 'Dogecoin', ticker: 'DOGE', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/doge.png', price: 0, change: 0, balance: 5000, addresses: ['D123456789012345678901234567890123', 'Dabcdefghijklmnopqrstuvwxyz123456789', 'Dnopqrstuvwxyzabcdefghijklm123456789'] },
+            { id: 'litecoin', asset: 'Litecoin', ticker: 'LTC', icon: 'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/ltc.png', price: 0, change: 0, balance: 10, addresses: ['ltc1q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z8q8z', 'ltc1q9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z9z', 'ltc1q0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z0z'] },
+            // New assets
+            { id: 'sui', asset: 'Sui', ticker: 'SUI', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'pengu', asset: 'Pengu', ticker: 'PENGU', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'zbcn', asset: 'ZBCN', ticker: 'ZBCN', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'casper-network', asset: 'Casper', ticker: 'CSPR', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'pepe', asset: 'Pepe', ticker: 'PEPE', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'bonk', asset: 'Bonk', ticker: 'BONK', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'swiftcoin', asset: 'SwiftCoin', ticker: 'SWIFT', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'quant-network', asset: 'Quant', ticker: 'QNT', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'lcx', asset: 'LCX', ticker: 'LCX', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'shiba-inu', asset: 'Shiba Inu', ticker: 'SHIB', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'chainlink', asset: 'Chainlink', ticker: 'LINK', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'xrp', asset: 'XRP', ticker: 'XRP', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] },
+            { id: 'link-api', asset: 'Link API', ticker: 'LINKAPI', icon: '', price: 0, change: 0, balance: 0, addresses: ['', '', ''] }
+        ];
+        let transactionData = [
+            { id:'#TXN891234',asset:'Bitcoin',icon:'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/btc.png',type:'Deposit',amount:'+0.5 BTC',fee:'0.0001 BTC',status:'Completed', date: new Date('2025-07-25T10:00:00Z') },
+            { id:'#TXN891233',asset:'Ethereum',icon:'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/eth.png',type:'Trade',amount:'+0.2 ETH',fee:'0.002 ETH',status:'Completed', date: new Date('2025-07-24T15:30:00Z') },
+            { id:'#TXN891232',asset:'Solana',icon:'https://raw.githubusercontent.com/atomiclabs/cryptocurrency-icons/master/128/color/sol.png',type:'Withdrawal',amount:'-2 SOL',fee:'0.001 SOL',status:'Pending', date: new Date('2025-07-23T09:00:00Z') },
+        ];
+
+        let users = [
+            { id: 'user-1', name: 'John Doe', email: 'john.doe@example.com', password: 'password123', role: 'admin', otp: '123456' },
+            { id: 'user-2', name: 'Jane Smith', email: 'jane.smith@example.com', password: 'password123', role: 'user', otp: '654321' },
+        ];
+        
+        let cardData = [
+            { id: 'card-1', userId: 'user-1', type: 'platinum', cardholderName: 'John Doe', cardNumber: '5123456789012345', expiry: '12/28', cvv: '123', balance: 1500.00, status: 'active', pin: '1234', isFrozen: false, physicalCardStatus: 'shipped', limits: { daily: 5000, monthly: 20000, contactless: 200 } },
+            { id: 'card-2', userId: 'user-2', type: 'gold', cardholderName: 'Jane Smith', cardNumber: '4123456789012345', expiry: '11/27', cvv: '456', balance: 2500.50, status: 'active', pin: '5678', isFrozen: false, physicalCardStatus: 'requested', limits: { daily: 2000, monthly: 10000, contactless: 100 } },
+            { id: 'card-3', userId: 'user-1', type: 'premium', cardholderName: 'John Doe', cardNumber: '3123456789012345', expiry: '10/26', cvv: '789', balance: 5000.75, status: 'active', pin: '9012', isFrozen: false, physicalCardStatus: 'none', limits: { daily: 1000, monthly: 5000, contactless: 50 } },
+        ];
+
+        let cardRequestsData = [
+            { id: 'req-1', userId: 'user-2', cardType: 'premium', status: 'pending' },
+        ];
+
+        let withdrawalData = [];
+        
+        let withdrawalTransactionsData = [
+            { id: 1, type: 'deposit', amount: '2.50000000 BTC', date: '7/2/2025', status: 'completed' },
+            { id: 2, type: 'withdrawal', amount: '$500.00 USD', date: '7/1/2025', status: 'pending' },
+            { id: 3, type: 'deposit', amount: '$1000.00 USD', date: '6/28/2025', status: 'completed' },
+        ];
+
+        let notificationsData = [
+            { id: 'notif-1', userId: 'user-1', message: 'Welcome to Chain-IQ!', timestamp: new Date(), read: false },
+            { id: 'notif-2', userId: 'user-1', message: 'Your account has been successfully verified.', timestamp: new Date(), read: false },
+        ];
+
+        const defaultPlatformSettings = {
+            appName: 'Chain-IQ',
+            logoInitials: 'CIQ',
+            logoColor: '#ffd75a',
+            bgColor: '#0a0a0f',
+            fontColor: '#f0f0f5',
+            btnColor: '#5a8cff',
+            cardColor: '#121218',
+            cardBrandName: 'Chain-IQ',
+            cardTypes: {
+                platinum: { name: 'Platinum', color1: '#333333', color2: '#111111' },
+                gold: { name: 'Gold', color1: '#FFBF00', color2: '#FFBF00' },
+                premium: { name: 'Premium', color1: '#1A237E', color2: '#5C6BC0' },
+            }
+        };
+
+        let platformSettings = JSON.parse(JSON.stringify(defaultPlatformSettings));
+        
+        // State for display settings
+        let displaySettings = {
+            enableStackedView: true,
+            stackedCardCount: 'all',
+            stackedCardIds: [], // Array of card IDs to show in stack
+            lockCardRequests: false,
+            lockReason: 'kyc',
+            customLockMessage: ''
+        };
+
+
+        /* ---------- UTILITY FUNCTIONS ---------- */
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+        }
+        function getFavorites() {
+            return JSON.parse(localStorage.getItem('cryptoFavorites') || '[]');
+        }
+        function saveFavorites(arr) {
+            localStorage.setItem('cryptoFavorites', JSON.stringify(arr));
+        }
+
+        function generateQrCode(text, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const qr = qrcode(0, 'L');
+            qr.addData(text);
+            qr.make();
+            container.innerHTML = qr.createImgTag(4);
+        }
+        
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            const textToCopy = element.textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showNotification('Copied!', 'Card number copied to clipboard.');
+            } catch (err) {
+                showNotification('Error', 'Failed to copy text.');
+                console.error('Fallback: Oops, unable to copy', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        /* ---------- LIVE CRYPTO DATA ---------- */
+        async function fetchLiveCryptoData() {
+            const ids = cryptoData.map(c => c.id).join(',');
+            try {
+                const response = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+                const data = await response.json();
+
+                cryptoData.forEach(asset => {
+                    if (data[asset.id]) {
+                        asset.price = data[asset.id].usd;
+                        asset.change = data[asset.id].usd_24h_change;
+                    }
+                });
+                updateDashboard();
+            } catch (error) {
+                console.error("Error fetching live crypto data:", error);
+            }
+        }
+
+
+        /* ---------- DASHBOARD UPDATE LOGIC ---------- */
+        function updateDashboard() {
+            // Calculate balances
+            const totalCryptoBalance = cryptoData.reduce((acc, asset) => acc + (asset.balance * asset.price), 0);
+            const totalFiatBalance = cardData.reduce((acc, card) => acc + card.balance, 0);
+            const totalBalance = totalCryptoBalance + totalFiatBalance;
+
+            // Update balance display
+            document.getElementById('total-balance-value').textContent = formatCurrency(totalBalance);
+            document.getElementById('crypto-balance-value').textContent = formatCurrency(totalCryptoBalance);
+            document.getElementById('fiat-balance-value').textContent = formatCurrency(totalFiatBalance);
+            document.getElementById('sidebar-crypto-balance').textContent = formatCurrency(totalCryptoBalance);
+            document.getElementById('sidebar-fiat-balance').textContent = formatCurrency(totalFiatBalance);
+
+            // Re-render tables and cards
+            renderClientCards('cardStack');
+            renderCardManagementTable();
+            renderCardRequestsTable();
+            updateNotificationBadge();
+            renderCardsPage();
+            
+            // Re-render dashboard tables
+            createCryptoTable('dashboard-crypto-table-container', 'dashboard-crypto-pagination', cryptoData);
+            createTransactionTable('dashboard-transaction-table-container', 'dashboard-tx-pagination', transactionData.slice(0, 5)); // Show recent 5 on dashboard
+
+            updateRequestCardButtonState();
+            populateAdminCardSelectors();
+        }
+
+        /* ---------- CARD STACK LOGIC (Dashboard & Cards Page) ---------- */
+        function renderClientCards(containerId) {
+            const stackContainer = document.getElementById(containerId);
+            if (!stackContainer) return;
+
+            let cardsToDisplay = [...cardData];
+
+            if (displaySettings.enableStackedView) {
+                if (displaySettings.stackedCardCount !== 'all' && displaySettings.stackedCardIds.length > 0) {
+                    cardsToDisplay = cardData.filter(card => displaySettings.stackedCardIds.includes(card.id));
+                }
+            } else {
+                 // If not stacked, show only the top card
+                cardsToDisplay = cardData.length > 0 ? [cardData[0]] : [];
+            }
+            
+            if (cardsToDisplay.length === 0) {
+                 stackContainer.innerHTML = '<p class="text-center text-gray-400">No cards available.</p>';
+                 return;
+            }
+
+            stackContainer.innerHTML = cardsToDisplay.map((card, index) => `
+                <div class="virtual-card card-${card.type} ${card.isFrozen ? 'frozen' : ''}" style="z-index: ${cardsToDisplay.length - index}; transform: translateY(${index * 20}px) scale(${1 - index * 0.05});" data-id="${card.id}">
+                    <div class="virtual-card-pattern"></div>
+                    <div class="flex justify-between items-start">
+                        <div class="text-lg font-semibold">${platformSettings.cardBrandName}</div>
+                        <div class="text-lg font-semibold">${platformSettings.cardTypes[card.type].name}</div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="card-chip">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="40" height="30" viewBox="0 0 40 30"><rect width="40" height="30" fill="#d4af37" rx="4"/><path d="M10 15h20M20 5v20M15 10h10M15 20h10" stroke="#a88823" stroke-width="1.5"/></svg>
+                        </div>
+                        <div class="text-lg font-mono tracking-widest">**** **** **** ${card.cardNumber.slice(-4)}</div>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div class="text-base font-bold">${formatCurrency(card.balance)}</div>
+                        <i class="fab fa-cc-visa text-2xl italic"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+
+        /* ---------- REUSABLE TABLE COMPONENTS ---------- */
+        const PAGE_SIZE = 5;
+
+        function createCryptoTable(containerId, paginationId, data) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="section-header">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Crypto Assets</span>
+                </div>
+                <div class="table-container">
+                    <div class="table-controls">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" placeholder="Search assets..." class="search-input crypto-search-input"/>
+                        </div>
+                        <div class="table-tabs crypto-tabs">
+                            <div class="table-tab active" data-tab="all">All</div>
+                            <div class="table-tab" data-tab="spot">Spot</div>
+                            <div class="table-tab" data-tab="favorites">Favorites</div>
+                        </div>
+                    </div>
+                    <div class="scrollable-table-wrapper">
+                        <table class="crypto-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1/4 text-left">Asset</th>
+                                    <th class="w-1/6 text-left">Price</th>
+                                    <th class="w-1/6 text-left">24h</th>
+                                    <th class="w-1/6 text-left">Holdings (USD)</th>
+                                    <th class="w-1/6 text-left">Balance (Crypto)</th>
+                                    <th class="w-1/12 text-left">Favorite</th>
+                                </tr>
+                            </thead>
+                            <tbody class="crypto-table-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-controls" id="${paginationId}"></div>
+                </div>`;
+            
+            // Logic for this specific table instance
+            let currentPage = 1;
+            let currentFilter = 'all';
+            let currentSearch = '';
+
+            const searchInput = container.querySelector('.crypto-search-input');
+            const tabs = container.querySelector('.crypto-tabs');
+            const tbody = container.querySelector('.crypto-table-body');
+            const pagination = document.getElementById(paginationId);
+
+            function render() {
+                let filteredData = [...data];
+                if (currentSearch) {
+                    const s = currentSearch.toLowerCase();
+                    filteredData = filteredData.filter(d => d.asset.toLowerCase().includes(s) || d.ticker.toLowerCase().includes(s));
+                }
+                if (currentFilter === 'favorites') {
+                    const fav = getFavorites();
+                    filteredData = filteredData.filter(d => fav.includes(d.id));
+                }
+                if (currentFilter === 'spot') {
+                    filteredData = filteredData.filter(d => ['BTC', 'ETH', 'BNB', 'SOL'].includes(d.ticker));
+                }
+
+                const start = (currentPage - 1) * PAGE_SIZE;
+                const items = filteredData.slice(start, start + PAGE_SIZE);
+                const fav = getFavorites();
+                tbody.innerHTML = items.map(item => {
+                    const isFav = fav.includes(item.id);
+                    return `<tr data-id="${item.id}">
+                        <td><div class="asset"><img src="${item.icon}" class="asset-icon" onerror="this.src='https://placehold.co/24x24/1e1e26/f0f0f5?text=${item.ticker}'"/><div><span class="asset-name">${item.asset}</span> <span class="asset-ticker">${item.ticker}</span></div></div></td>
+                        <td>${formatCurrency(item.price)}</td>
+                        <td class="${item.change >= 0 ? 'positive' : 'negative'}">${item.change ? item.change.toFixed(2) : '0.00'}%</td>
+                        <td>${formatCurrency(item.balance * item.price)}</td>
+                        <td>${item.balance} ${item.ticker}</td>
+                        <td class="text-center"><i class="favorite-star ${isFav ? 'fas fa-star favorited' : 'far fa-star'}"></i></td>
+                    </tr>`;
+                }).join('');
+
+                const pageCount = Math.ceil(filteredData.length / PAGE_SIZE);
+                pagination.innerHTML = '';
+                if (pageCount > 1) {
+                    // Previous button
+                    const prevBtn = document.createElement('button');
+                    prevBtn.textContent = 'Previous';
+                    prevBtn.classList.add('pagination-button');
+                    prevBtn.disabled = currentPage === 1;
+                    prevBtn.onclick = () => {
+                        if (currentPage > 1) {
+                            currentPage--;
+                            render();
+                        }
+                    };
+                    pagination.appendChild(prevBtn);
+
+                    // Page number buttons
+                    for (let i = 1; i <= pageCount; i++) {
+                        const btn = document.createElement('button');
+                        btn.textContent = i;
+                        btn.className = 'pagination-button' + (i === currentPage ? ' active' : '');
+                        btn.onclick = () => {
+                            currentPage = i;
+                            render();
+                        };
+                        pagination.appendChild(btn);
+                    }
+
+                    // Next button
+                    const nextBtn = document.createElement('button');
+                    nextBtn.textContent = 'Next';
+                    nextBtn.classList.add('pagination-button');
+                    nextBtn.disabled = currentPage === pageCount;
+                    nextBtn.onclick = () => {
+                        if (currentPage < pageCount) {
+                            currentPage++;
+                            render();
+                        }
+                    };
+                    pagination.appendChild(nextBtn);
+                }
+            }
+
+            searchInput.addEventListener('input', e => { currentSearch = e.target.value; currentPage = 1; render(); });
+            tabs.addEventListener('click', e => {
+                if (e.target.classList.contains('table-tab')) {
+                    tabs.querySelector('.active').classList.remove('active');
+                    e.target.classList.add('active');
+                    currentFilter = e.target.dataset.tab;
+                    currentPage = 1;
+                    render();
+                }
+            });
+             tbody.addEventListener('click', e => {
+                const star = e.target.closest('.favorite-star');
+                if (!star) return;
+                const id = star.closest('tr').dataset.id;
+                let fav = getFavorites();
+                if (fav.includes(id)) {
+                    fav = fav.filter(i => i !== id);
+                } else {
+                    fav.push(id);
+                }
+                saveFavorites(fav);
+                render();
+            });
+
+            render();
+        }
+
+        function createTransactionTable(containerId, paginationId, data) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="section-header">
+                    <i class="fas fa-history"></i>
+                    <span>Transaction History</span>
+                </div>
+                <div class="table-container">
+                    <div class="scrollable-table-wrapper">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Asset</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Fee</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="transaction-table-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-controls" id="${paginationId}"></div>
+                </div>`;
+            
+            let currentPage = 1;
+            const tbody = container.querySelector('.transaction-table-body');
+            const pagination = document.getElementById(paginationId);
+
+            function render() {
+                const start = (currentPage - 1) * PAGE_SIZE;
+                const items = data.slice(start, start + PAGE_SIZE);
+                tbody.innerHTML = items.map(item => `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${item.date.toLocaleDateString()}</td>
+                        <td><div class="asset"><img src="${item.icon}" class="asset-icon"/><span>${item.asset}</span></div></td>
+                        <td>${item.type}</td>
+                        <td>${item.amount}</td>
+                        <td>${item.fee}</td>
+                        <td class="status-${item.status.toLowerCase()}">${item.status}</td>
+                    </tr>
+                `).join('');
+                
+                const pageCount = Math.ceil(data.length / PAGE_SIZE);
+                pagination.innerHTML = '';
+                 if (pageCount > 1) {
+                    // Previous, pages, Next buttons logic here...
+                }
+            }
+            render();
+        }
+
+
+        /* ---------- ADMIN PANEL LOGIC ---------- */
+        let currentUserId = null;
+        
+        function renderUserTables() {
+            const adminTbody = document.getElementById('admin-list-tbody');
+            const userTbody = document.getElementById('user-list-tbody');
+            adminTbody.innerHTML = '';
+            userTbody.innerHTML = '';
+
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="inline-field-with-btn">
+                            <span>${user.name}</span>
+                            <button class="btn-small btn-edit-name" data-id="${user.id}"><i class="fas fa-pen"></i></button>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="inline-field-with-btn">
+                            <span>${user.email}</span>
+                            <button class="btn-small btn-edit-email" data-id="${user.id}"><i class="fas fa-pen"></i></button>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="inline-field-with-btn">
+                            <span>${user.password}</span>
+                            <button class="btn-small btn-password" data-id="${user.id}"><i class="fas fa-key"></i></button>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="otp-input-group">
+                            <input type="text" class="otp-input" value="${user.otp}" data-id="${user.id}">
+                            <button class="btn-small btn-otp" data-id="${user.id}">Set</button>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn-small btn-delete" data-id="${user.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                if (user.role === 'admin') {
+                    adminTbody.appendChild(row);
+                } else {
+                    userTbody.appendChild(row);
+                }
+            });
+        }
+        
+        function populateAdminCardSelectors() {
+            const cardSelect = document.getElementById('card-select');
+            cardSelect.innerHTML = cardData.map(c => `<option value="${c.id}">${c.cardholderName} - **** ${c.cardNumber.slice(-4)}</option>`).join('');
+        }
+        
+        function setupAdminPanel() {
+            // Populate selects
+            const cryptoSelect = document.getElementById('crypto-asset-select');
+            const walletAssetSelect = document.getElementById('wallet-asset-select');
+            const notificationUserSelect = document.getElementById('notification-user-select');
+            const assignDirectUserSelect = document.getElementById('assign-direct-user');
+            
+            cryptoSelect.innerHTML = cryptoData.map(c => `<option value="${c.id}">${c.asset} (${c.ticker})</option>`).join('');
+            walletAssetSelect.innerHTML = cryptoData.map(c => `<option value="${c.id}">${c.asset} (${c.ticker})</option>`).join('');
+            notificationUserSelect.innerHTML = users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+            assignDirectUserSelect.innerHTML = users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+            
+            const txAssetSelect = document.getElementById('tx-asset');
+            txAssetSelect.innerHTML = cryptoData.map(c => `<option value="${c.id}">${c.asset}</option>`).join('');
+            
+            // Event Listeners
+            document.getElementById('create-user-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const newUser = {
+                    id: crypto.randomUUID(),
+                    name: document.getElementById('new-user-name').value,
+                    email: document.getElementById('new-user-email').value,
+                    password: document.getElementById('new-user-password').value,
+                    role: document.getElementById('new-user-role').value,
+                    otp: Math.floor(100000 + Math.random() * 900000).toString()
+                };
+                users.push(newUser);
+                renderUserTables();
+                e.target.reset();
+                showNotification('User Created', `Successfully created ${newUser.role}: ${newUser.name}`);
+            });
+
+            document.getElementById('admin-list-tbody').addEventListener('click', handleUserAction);
+            document.getElementById('user-list-tbody').addEventListener('click', handleUserAction);
+            
+            document.getElementById('set-password-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const user = users.find(u => u.id === currentUserId);
+                if (user) {
+                    user.password = document.getElementById('new-password').value;
+                    showNotification('Success', `Password for ${user.name} updated.`);
+                }
+                document.getElementById('set-password-modal').classList.remove('active');
+                renderUserTables();
+            });
+
+            document.getElementById('edit-name-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const user = users.find(u => u.id === currentUserId);
+                if (user) {
+                    user.name = document.getElementById('edit-user-name').value;
+                    showNotification('Success', `Name updated for ${user.email}.`);
+                }
+                document.getElementById('edit-name-modal').classList.remove('active');
+                renderUserTables();
+            });
+
+             document.getElementById('edit-email-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const user = users.find(u => u.id === currentUserId);
+                if (user) {
+                    user.email = document.getElementById('edit-user-email').value;
+                    showNotification('Success', `Email updated for ${user.name}.`);
+                }
+                document.getElementById('edit-email-modal').classList.remove('active');
+                renderUserTables();
+            });
+
+            document.getElementById('crypto-balance-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const assetId = document.getElementById('crypto-asset-select').value;
+                const amount = parseFloat(document.getElementById('crypto-balance-amount').value);
+                const unit = document.getElementById('crypto-balance-unit').value;
+                const asset = cryptoData.find(c => c.id === assetId);
+
+                if (asset && !isNaN(amount)) {
+                    if (unit === 'usd') {
+                        asset.balance = amount / asset.price;
+                    } else {
+                        asset.balance = amount;
+                    }
+                    showNotification('Success', `Balance for ${asset.asset} updated.`);
+                    updateDashboard();
+                }
+            });
+
+            document.getElementById('card-balance-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const cardId = document.getElementById('card-select').value;
+                const amount = parseFloat(document.getElementById('card-balance-amount').value);
+                const card = cardData.find(c => c.id === cardId);
+                if (card && !isNaN(amount)) {
+                    card.balance = amount;
+                    showNotification('Success', `Balance for card ending in ${card.cardNumber.slice(-4)} updated.`);
+                    updateDashboard();
+                }
+            });
+
+            document.getElementById('add-transaction-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const assetId = document.getElementById('tx-asset').value;
+                const asset = cryptoData.find(c => c.id === assetId);
+                const newTx = {
+                    id: `#TXN${Math.floor(100000 + Math.random() * 900000)}`,
+                    asset: asset.asset,
+                    icon: asset.icon,
+                    type: document.getElementById('tx-type').value,
+                    amount: document.getElementById('tx-amount').value,
+                    fee: document.getElementById('tx-fee').value,
+                    status: document.getElementById('tx-status').value,
+                    date: new Date()
+                };
+                transactionData.unshift(newTx);
+                showNotification('Success', 'New transaction added.');
+                updateDashboard();
+                e.target.reset();
+            });
+
+            document.getElementById('send-notification-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const userId = document.getElementById('notification-user-select').value;
+                const message = document.getElementById('notification-message-input').value;
+                const newNotif = {
+                    id: `notif-${crypto.randomUUID()}`,
+                    userId: userId,
+                    message: message,
+                    timestamp: new Date(),
+                    read: false,
+                };
+                notificationsData.unshift(newNotif);
+                showNotification('Success', 'Notification sent.');
+                updateNotificationBadge();
+                e.target.reset();
+            });
+            
+            document.getElementById('card-requests-tbody').addEventListener('click', handleCardRequestAction);
+            document.getElementById('card-management-tbody').addEventListener('click', handleCardManagementAction);
+            document.getElementById('assign-card-form').addEventListener('submit', handleAssignCardSubmit);
+            document.getElementById('direct-assign-card-form').addEventListener('submit', handleDirectAssignCardSubmit);
+            document.getElementById('set-pin-form').addEventListener('submit', handleSetPinSubmit);
+            document.getElementById('set-card-limits-form').addEventListener('submit', handleSetCardLimitsSubmit);
+            
+            // Event Listeners for Display Settings
+            setupDisplaySettingsListeners();
+        }
+
+        function handleUserAction(e) {
+            const target = e.target.closest('button, input');
+            if (!target) return;
+            
+            const userId = target.dataset.id;
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            if (target.classList.contains('btn-edit-name')) {
+                currentUserId = userId;
+                document.getElementById('edit-name-user-name').textContent = user.name;
+                document.getElementById('edit-user-name').value = user.name;
+                document.getElementById('edit-name-modal').classList.add('active');
+            } else if (target.classList.contains('btn-edit-email')) {
+                currentUserId = userId;
+                document.getElementById('edit-email-user-email').textContent = user.email;
+                document.getElementById('edit-user-email').value = user.email;
+                document.getElementById('edit-email-modal').classList.add('active');
+            } else if (target.classList.contains('btn-password')) {
+                currentUserId = userId;
+                document.getElementById('password-user-name').textContent = user.name;
+                document.getElementById('set-password-modal').classList.add('active');
+            } else if (target.classList.contains('btn-otp')) {
+                const input = target.previousElementSibling;
+                user.otp = input.value;
+                showNotification('Success', `OTP for ${user.name} set to ${user.otp}.`);
+                renderUserTables();
+            } else if (target.classList.contains('btn-delete')) {
+                users = users.filter(u => u.id !== userId);
+                showNotification('Success', `User ${user.name} deleted.`);
+                renderUserTables();
+            }
+        }
+
+        /* ---------- DEPOSIT/WITHDRAWAL LOGIC ---------- */
+        let currentAddressIndex = 0;
+
+        function setupDepositModal() {
+            const assetSelect = document.getElementById('deposit-asset-select');
+            assetSelect.innerHTML = cryptoData.map(c => `<option value="${c.id}">${c.asset}</option>`).join('');
+
+            function updateDepositInfo() {
+                const assetId = assetSelect.value;
+                const asset = cryptoData.find(c => c.id === assetId);
+                if (!asset) return;
+                const address = asset.addresses[currentAddressIndex];
+                document.getElementById('deposit-address').value = address;
+                generateQrCode(address, 'deposit-qr-code');
+            }
+
+            assetSelect.addEventListener('change', () => {
+                currentAddressIndex = 0;
+                updateDepositInfo();
+            });
+
+            document.getElementById('generate-address-btn').addEventListener('click', () => {
+                const assetId = assetSelect.value;
+                const asset = cryptoData.find(c => c.id === assetId);
+                if (!asset) return;
+                currentAddressIndex = (currentAddressIndex + 1) % asset.addresses.length;
+                updateDepositInfo();
+            });
+
+            updateDepositInfo();
+        }
+
+        function setupWithdrawalModal() {
+            const assetSelect = document.getElementById('withdraw-asset-select');
+            assetSelect.innerHTML = cryptoData.map(c => `<option value="${c.id}">${c.asset}</option>`).join('');
+        }
+
+        document.getElementById('withdraw-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const assetId = document.getElementById('withdraw-asset-select').value;
+            const asset = cryptoData.find(c => c.id === assetId);
+            const amount = parseFloat(document.getElementById('withdraw-amount').value);
+            const address = document.getElementById('withdraw-address').value;
+
+            if (amount > asset.balance) {
+                showNotification('Error', 'Insufficient balance for this withdrawal.');
+                return;
+            }
+
+            const newWithdrawal = {
+                id: `#WDR${Math.floor(100000 + Math.random() * 900000)}`,
+                userId: 'user-1', // Assuming current user
+                asset: asset.asset,
+                amount: amount,
+                address: address,
+                status: 'Pending'
+            };
+
+            withdrawalData.unshift(newWithdrawal);
+            showNotification('Success', 'Withdrawal request submitted.');
+            document.getElementById('withdraw-modal').classList.remove('active');
+            updateDashboard();
+        });
+
+        function renderWithdrawalTable() {
+            const tbody = document.getElementById('withdrawal-list-tbody');
+            tbody.innerHTML = '';
+            withdrawalData.forEach(item => {
+                const user = users.find(u => u.id === item.userId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${user.name}</td>
+                    <td>${item.asset}</td>
+                    <td>${item.amount}</td>
+                    <td>${item.status}</td>
+                    <td>
+                        <button class="btn-small btn-accept" data-id="${item.id}">Approve</button>
+                        <button class="btn-small btn-delete" data-id="${item.id}">Block</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        document.getElementById('withdrawal-list-tbody').addEventListener('click', e => {
+            const target = e.target.closest('button');
+            if (!target) return;
+
+            const withdrawalId = target.dataset.id;
+            const withdrawal = withdrawalData.find(w => w.id === withdrawalId);
+
+            if (target.classList.contains('btn-accept')) {
+                withdrawal.status = 'Completed';
+                showNotification('Success', `Withdrawal ${withdrawalId} approved.`);
+            } else if (target.classList.contains('btn-delete')) {
+                const reason = prompt('Reason for blocking this transaction:');
+                if (reason) {
+                    withdrawal.status = 'Blocked';
+                    withdrawal.reason = reason;
+                    showNotification('Success', `Withdrawal ${withdrawalId} blocked. Reason: ${reason}`);
+                }
+            }
+            updateDashboard();
+        });
+
+        /* ---------- CARD MANAGEMENT LOGIC ---------- */
+        function renderCardRequestsTable() {
+            const tbody = document.getElementById('card-requests-tbody');
+            tbody.innerHTML = '';
+            cardRequestsData.forEach(req => {
+                const user = users.find(u => u.id === req.userId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user ? user.name : 'Unknown User'}</td>
+                    <td>${req.cardType}</td>
+                    <td>${req.status}</td>
+                    <td>
+                        ${req.status === 'pending' ? `
+                        <button class="btn-small btn-accept" data-id="${req.id}">Accept</button>
+                        <button class="btn-small btn-delete" data-id="${req.id}">Decline</button>
+                        ` : 'Handled'}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function handleCardRequestAction(e) {
+            const target = e.target.closest('button');
+            if (!target) return;
+            const requestId = target.dataset.id;
+            const request = cardRequestsData.find(r => r.id === requestId);
+            if (!request) return;
+
+            if (target.classList.contains('btn-accept')) {
+                openAssignCardModal(null, request);
+            } else if (target.classList.contains('btn-delete')) {
+                request.status = 'declined';
+                showNotification('Success', 'Card request declined.');
+                updateDashboard();
+            }
+        }
+
+        function renderCardManagementTable() {
+            const tbody = document.getElementById('card-management-tbody');
+            tbody.innerHTML = '';
+            cardData.forEach(card => {
+                const user = users.find(u => u.id === card.userId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user ? user.name : 'Unassigned'}</td>
+                    <td>**** **** **** ${card.cardNumber.slice(-4)}</td>
+                    <td>${card.pin}</td>
+                    <td>${card.type}</td>
+                    <td class="status-${card.isFrozen ? 'frozen' : card.status.toLowerCase()}">${card.isFrozen ? 'Frozen' : card.status}</td>
+                    <td>
+                        <button class="btn-small btn-edit" data-id="${card.id}">Edit</button>
+                        <button class="btn-small btn-pin" data-id="${card.id}">Set PIN</button>
+                        <button class="btn-small btn-freeze" data-id="${card.id}">${card.isFrozen ? 'Unfreeze' : 'Freeze'}</button>
+                        <button class="btn-small btn-delete" data-id="${card.id}">Limits</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function handleCardManagementAction(e) {
+            const target = e.target.closest('button');
+            if (!target) return;
+            const cardId = target.dataset.id;
+            const card = cardData.find(c => c.id === cardId);
+            if (!card) return;
+
+            if (target.classList.contains('btn-edit')) {
+                openAssignCardModal(card);
+            } else if (target.classList.contains('btn-freeze')) {
+                card.isFrozen = !card.isFrozen;
+                showNotification('Success', `Card ${card.isFrozen ? 'frozen' : 'unfrozen'}.`);
+                updateDashboard();
+            } else if (target.classList.contains('btn-delete')) { // This is now the Limits button
+                 openSetCardLimitsModal(card);
+            } else if (target.classList.contains('btn-pin')) {
+                openSetPinModal(card, true); // Admin is setting the pin
+            }
+        }
+
+        function openAssignCardModal(card = null, request = null) {
+            const modal = document.getElementById('assign-card-modal');
+            const title = document.getElementById('assign-card-modal-title');
+            const form = document.getElementById('assign-card-form');
+            const userSelect = document.getElementById('assign-card-user');
+            
+            form.reset();
+            userSelect.innerHTML = users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+
+            if (card) { // Editing existing card
+                title.textContent = 'Edit Card';
+                document.getElementById('assign-card-id').value = card.id;
+                userSelect.value = card.userId;
+                document.getElementById('assign-card-type').value = card.type;
+                document.getElementById('assign-card-number').value = card.cardNumber;
+                document.getElementById('assign-card-request-id').value = '';
+            } else if (request) { // Assigning from request
+                title.textContent = 'Assign New Card';
+                document.getElementById('assign-card-id').value = '';
+                userSelect.value = request.userId;
+                document.getElementById('assign-card-type').value = request.cardType;
+                document.getElementById('assign-card-request-id').value = request.id;
+            }
+            modal.classList.add('active');
+        }
+
+        function handleAssignCardSubmit(e) {
+            e.preventDefault();
+            const cardId = document.getElementById('assign-card-id').value;
+            const requestId = document.getElementById('assign-card-request-id').value;
+            const userId = document.getElementById('assign-card-user').value;
+            const cardType = document.getElementById('assign-card-type').value;
+            const cardNumber = document.getElementById('assign-card-number').value;
+
+            if (cardId) { // Update existing card
+                const card = cardData.find(c => c.id === cardId);
+                card.userId = userId;
+                card.type = cardType;
+                card.cardNumber = cardNumber;
+                showNotification('Success', 'Card updated successfully.');
+            } else { // Create new card
+                const newCard = {
+                    id: `card-${crypto.randomUUID()}`,
+                    userId,
+                    type: cardType,
+                    cardNumber,
+                    balance: 0,
+                    status: 'active',
+                    pin: Math.floor(1000 + Math.random() * 9000).toString(),
+                    isFrozen: false,
+                    limits: { daily: 1000, monthly: 5000, contactless: 100 }
+                };
+                cardData.push(newCard);
+                if (requestId) {
+                    const request = cardRequestsData.find(r => r.id === requestId);
+                    request.status = 'approved';
+                }
+                showNotification('Success', 'New card assigned successfully.');
+            }
+            document.getElementById('assign-card-modal').classList.remove('active');
+            updateDashboard();
+        }
+        
+        function handleDirectAssignCardSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const newCard = {
+                id: `card-${crypto.randomUUID()}`,
+                userId: form.querySelector('#assign-direct-user').value,
+                cardholderName: form.querySelector('#assign-direct-name').value,
+                cardNumber: form.querySelector('#assign-direct-number').value,
+                expiry: form.querySelector('#assign-direct-expiry').value,
+                cvv: form.querySelector('#assign-direct-cvv').value,
+                type: form.querySelector('#assign-direct-type').value,
+                balance: 0,
+                status: 'active',
+                pin: Math.floor(1000 + Math.random() * 9000).toString(),
+                isFrozen: false,
+                limits: { daily: 1000, monthly: 5000, contactless: 100 }
+            };
+            cardData.push(newCard);
+            showNotification('Success', 'New card has been directly assigned.');
+            form.reset();
+            updateDashboard();
+        }
+
+        function openSetPinModal(card, isAdmin = false) {
+            document.getElementById('set-pin-card-id').value = card.id;
+            document.getElementById('pin-card-number').textContent = `**** ${card.cardNumber.slice(-4)}`;
+            document.getElementById('confirm-pin-group').style.display = isAdmin ? 'none' : 'block';
+            document.getElementById('set-pin-modal').classList.add('active');
+        }
+
+        function handleSetPinSubmit(e) {
+            e.preventDefault();
+            const cardId = document.getElementById('set-pin-card-id').value;
+            const newPin = document.getElementById('new-pin').value;
+            const confirmPin = document.getElementById('confirm-pin').value;
+            const card = cardData.find(c => c.id === cardId);
+            
+            const isAdmin = document.getElementById('confirm-pin-group').style.display === 'none';
+
+            if (card) {
+                if (!isAdmin && newPin !== confirmPin) {
+                    showNotification('Error', 'PINs do not match. Please try again.');
+                    return;
+                }
+                card.pin = newPin;
+                showNotification('Success', 'Card PIN updated successfully.');
+                document.getElementById('set-pin-modal').classList.remove('active');
+                e.target.reset();
+                updateDashboard(); // To reflect PIN change in admin panel
+            }
+        }
+        
+        function openSetCardLimitsModal(card) {
+            document.getElementById('set-limits-card-id').value = card.id;
+            document.getElementById('limit-daily').value = card.limits.daily;
+            document.getElementById('limit-monthly').value = card.limits.monthly;
+            document.getElementById('limit-contactless').value = card.limits.contactless;
+            document.getElementById('set-card-limits-modal').classList.add('active');
+        }
+
+        function handleSetCardLimitsSubmit(e) {
+            e.preventDefault();
+            const cardId = document.getElementById('set-limits-card-id').value;
+            const card = cardData.find(c => c.id === cardId);
+            if (card) {
+                card.limits.daily = parseFloat(document.getElementById('limit-daily').value);
+                card.limits.monthly = parseFloat(document.getElementById('limit-monthly').value);
+                card.limits.contactless = parseFloat(document.getElementById('limit-contactless').value);
+                showNotification('Success', 'Card limits updated.');
+                document.getElementById('set-card-limits-modal').classList.remove('active');
+            }
+        }
+
+        /* ---------- NOTIFICATIONS LOGIC ---------- */
+        function updateNotificationBadge() {
+            const unreadCount = notificationsData.filter(n => !n.read).length;
+            const badge = document.getElementById('notification-badge');
+            badge.textContent = unreadCount;
+            badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notification-list');
+            list.innerHTML = '';
+            notificationsData.forEach(n => {
+                const item = document.createElement('li');
+                item.className = 'notification-item';
+                item.innerHTML = `
+                    <i class="fas fa-info-circle notification-icon"></i>
+                    <div class="notification-content">
+                        <p class="notification-message">${n.message}</p>
+                        <span class="notification-time">${new Date(n.timestamp).toLocaleString()}</span>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+            notificationsData.forEach(n => n.read = true);
+            updateNotificationBadge();
+        }
+
+        /* ---------- PLATFORM DESIGN LOGIC ---------- */
+        function applyPlatformDesign() {
+            const { appName, logoInitials, logoColor, bgColor, fontColor, btnColor, cardColor } = platformSettings;
+            
+            document.getElementById('logo-text').textContent = appName;
+            document.getElementById('logo-img').textContent = logoInitials;
+            
+            const styleSheet = document.getElementById('dynamic-styles');
+            styleSheet.innerHTML = `
+                :root {
+                    --bg-dark: ${bgColor};
+                    --bg-dark-gray: ${bgColor};
+                    --accent-yellow: ${logoColor};
+                    --font-color-primary: ${fontColor};
+                    --button-color: ${btnColor};
+                    --card-color: ${cardColor};
+                    --highlight: ${logoColor}1A; /* Example of highlight from logo color */
+                    
+                    --bg-gray:#1e1e26;
+                    --border:#2a2a34;
+                    --text-primary:${fontColor};
+                    --text-secondary:#a0a0b0;
+                    --text-tertiary:#6a6a7a;
+                    --accent-green:#20e6a0;
+                    --accent-red:#ff5a5a;
+                    --accent-blue: ${btnColor};
+                }
+            `;
+            renderClientCards('cardStack');
+        }
+
+        function setupPlatformDesignForm() {
+            document.getElementById('app-name').value = platformSettings.appName;
+            document.getElementById('logo-initials').value = platformSettings.logoInitials;
+            document.getElementById('logo-color').value = platformSettings.logoColor;
+            document.getElementById('bg-color').value = platformSettings.bgColor;
+            document.getElementById('font-color').value = platformSettings.fontColor;
+            document.getElementById('btn-color').value = platformSettings.btnColor;
+            document.getElementById('card-color').value = platformSettings.cardColor;
+            document.getElementById('card-brand-name').value = platformSettings.cardBrandName;
+
+            const cardTypeSettings = document.getElementById('card-type-settings');
+            cardTypeSettings.innerHTML = Object.keys(platformSettings.cardTypes).map(type => `
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">${type.charAt(0).toUpperCase() + type.slice(1)} Name</label>
+                        <input type="text" class="form-input" data-type="${type}" data-key="name" value="${platformSettings.cardTypes[type].name}" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Color 1</label>
+                        <input type="color" class="form-input" data-type="${type}" data-key="color1" value="${platformSettings.cardTypes[type].color1}" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Color 2</label>
+                        <input type="color" class="form-input" data-type="${type}" data-key="color2" value="${platformSettings.cardTypes[type].color2}" />
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('platform-design-form').addEventListener('submit', e => {
+            e.preventDefault();
+            platformSettings.appName = document.getElementById('app-name').value;
+            platformSettings.logoInitials = document.getElementById('logo-initials').value;
+            platformSettings.logoColor = document.getElementById('logo-color').value;
+            platformSettings.bgColor = document.getElementById('bg-color').value;
+            platformSettings.fontColor = document.getElementById('font-color').value;
+            platformSettings.btnColor = document.getElementById('btn-color').value;
+            platformSettings.cardColor = document.getElementById('card-color').value;
+            applyPlatformDesign();
+            showNotification('Success', 'Platform design updated.');
+        });
+
+        document.getElementById('reset-design-btn').addEventListener('click', () => {
+            platformSettings = JSON.parse(JSON.stringify(defaultPlatformSettings));
+            applyPlatformDesign();
+            setupPlatformDesignForm();
+            showNotification('Success', 'Platform design has been reset to default.');
+        });
+
+        document.getElementById('card-customization-form').addEventListener('submit', e => {
+            e.preventDefault();
+            platformSettings.cardBrandName = document.getElementById('card-brand-name').value;
+            document.querySelectorAll('#card-type-settings input').forEach(input => {
+                const { type, key } = input.dataset;
+                platformSettings.cardTypes[type][key] = input.value;
+            });
+            renderClientCards('cardStack');
+            showNotification('Success', 'Card settings updated.');
+        });
+        
+        /* ---------- PAGE-SPECIFIC RENDER FUNCTIONS ---------- */
+        function renderCryptoAssetsPage() {
+            createCryptoTable('crypto-assets-page-table-container', 'crypto-assets-page-pagination', cryptoData);
+            createTransactionTable('crypto-assets-page-tx-table-container', 'crypto-assets-page-tx-pagination', transactionData);
+            
+            const totalCryptoBalance = cryptoData.reduce((acc, asset) => acc + (asset.balance * asset.price), 0);
+            const totalFiatBalance = cardData.reduce((acc, card) => acc + card.balance, 0);
+            document.getElementById('crypto-page-crypto-balance').textContent = formatCurrency(totalCryptoBalance);
+            document.getElementById('crypto-page-fiat-balance').textContent = formatCurrency(totalFiatBalance);
+
+            const assetSelect = document.getElementById('crypto-page-asset-select');
+            const fromSelect = document.getElementById('convert-from-asset');
+            const toSelect = document.getElementById('convert-to-asset');
+            const options = cryptoData.map(c => `<option value="${c.id}">${c.asset}</option>`).join('');
+            assetSelect.innerHTML = options;
+            fromSelect.innerHTML = options;
+            toSelect.innerHTML = options;
+        }
+
+        function renderTransactionsPage() {
+            const assetFilter = document.getElementById('tx-filter-asset');
+            assetFilter.innerHTML = '<option value="all">All Assets</option>' + cryptoData.map(c => `<option value="${c.asset}">${c.asset}</option>`).join('');
+            
+            flatpickr("#tx-filter-date", {
+                mode: "range",
+                dateFormat: "Y-m-d",
+            });
+
+            document.getElementById('tx-filter-apply').addEventListener('click', () => {
+                const type = document.getElementById('tx-filter-type').value;
+                const asset = document.getElementById('tx-filter-asset').value;
+                const dateRange = document.getElementById('tx-filter-date').value;
+
+                let filteredData = [...transactionData];
+
+                if (type !== 'all') {
+                    filteredData = filteredData.filter(tx => tx.type === type);
+                }
+                if (asset !== 'all') {
+                    filteredData = filteredData.filter(tx => tx.asset === asset);
+                }
+                if (dateRange) {
+                    const [start, end] = dateRange.split(' to ').map(d => new Date(d));
+                    if(end) { // range selected
+                         filteredData = filteredData.filter(tx => tx.date >= start && tx.date <= end);
+                    } else { // single date
+                         filteredData = filteredData.filter(tx => tx.date.toDateString() === start.toDateString());
+                    }
+                }
+                createTransactionTable('transactions-page-table-container', 'transactions-page-pagination', filteredData);
+            });
+            
+            // Initial render
+            createTransactionTable('transactions-page-table-container', 'transactions-page-pagination', transactionData);
+        }
+
+        function renderWithdrawalsPage() {
+            createTransactionTable('withdrawals-page-tx-table-container', 'withdrawals-page-tx-pagination', transactionData);
+        }
+
+
+        /* ---------- CARDS PAGE LOGIC ---------- */
+        function renderCardsPage() {
+            // Stats
+            document.getElementById('total-cards-page').textContent = cardData.length;
+            document.getElementById('active-cards-page').textContent = cardData.filter(c => c.status === 'active' && !c.isFrozen).length;
+            document.getElementById('pending-cards-page').textContent = cardRequestsData.filter(c => c.status === 'pending').length;
+            document.getElementById('inactive-cards-page').textContent = cardData.filter(c => c.status !== 'active' || c.isFrozen).length;
+            
+            let cardsForList = cardData;
+            if (displaySettings.enableStackedView && displaySettings.stackedCardCount !== 'all' && displaySettings.stackedCardIds.length > 0) {
+                 cardsForList = cardData.filter(card => displaySettings.stackedCardIds.includes(card.id));
+            }
+            document.getElementById('all-cards-count').textContent = cardsForList.length;
+
+
+            // Render the interactive stack on the cards page
+            renderClientCards('cardStackPage');
+
+            // All cards list (Right Column)
+            const list = document.getElementById('all-cards-list');
+            list.innerHTML = '';
+            const topCardId = cardData.length > 0 ? cardData[0].id : null;
+
+            cardsForList.forEach(c => {
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-lg border-2 transition-colors hover:bg-gray-800 cursor-pointer ${topCardId === c.id ? 'border-accent-yellow' : 'border-gray-700'}`;
+                div.dataset.id = c.id;
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <div class="w-12 h-8 rounded-md flex items-center justify-center bg-gray-900 card-${c.type}"><i class="fas fa-credit-card text-lg"></i></div>
+                            <div>
+                                <div class="font-mono text-base break-words">**** ${c.cardNumber.slice(-4)}</div>
+                                <div class="text-sm text-gray-400">${c.cardholderName}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                           <div class="font-bold">${formatCurrency(c.balance)}</div>
+                           <div class="status-badge ${c.isFrozen ? 'frozen' : c.status}">${c.isFrozen ? 'Frozen' : c.status}</div>
+                        </div>
+                    </div>`;
+                div.onclick = () => {
+                    const cardId = c.id;
+                    const cardIndex = cardData.findIndex(card => card.id === cardId);
+                    if (cardIndex > -1) {
+                        const [clickedCard] = cardData.splice(cardIndex, 1);
+                        cardData.unshift(clickedCard);
+                        updateDashboard();
+                    }
+                };
+                list.appendChild(div);
+            });
+        }
+        
+        function setupCardsPage() {
+            const showDetails = () => {
+                if (!cardData.length) {
+                    showNotification('No Cards', 'There are no cards to show details for.');
+                    return;
+                }
+                const card = cardData[0]; // Always use the top card
+                
+                // Populate modal
+                document.getElementById('cd-full-number').textContent = card.cardNumber.replace(/(.{4})/g, '$1 ').trim();
+                document.getElementById('cd-tier').textContent = card.type;
+                document.getElementById('cd-physical-status').textContent = card.physicalCardStatus === 'none' ? 'Virtual' : 'Physical';
+                document.getElementById('cd-limits').textContent = `Daily: ${formatCurrency(card.limits.daily)} / Monthly: ${formatCurrency(card.limits.monthly)}`;
+                
+                const statusBadge = document.getElementById('cd-status');
+                statusBadge.className = `status-badge ${card.isFrozen ? 'frozen' : card.status}`;
+                statusBadge.textContent = card.isFrozen ? 'Frozen' : card.status;
+                
+                // Populate flippable card in modal
+                const front = document.getElementById('details-card-front');
+                const back = document.getElementById('details-card-back');
+                front.className = `virtual-card-front p-5 card-${card.type}`;
+                back.className = `virtual-card-back p-5 card-${card.type}`;
+
+                front.innerHTML = `
+                    <div class="virtual-card-pattern"></div>
+                    <div class="flex justify-between items-center"><span class="text-lg font-bold">${platformSettings.cardBrandName}</span><span class="font-semibold capitalize">${card.type}</span></div>
+                    <div><div class="text-xl font-mono tracking-widest">${card.cardNumber.replace(/(.{4})/g, '$1 ').trim()}</div></div>
+                    <div class="flex justify-between text-xs uppercase"><span >${card.cardholderName}</span><span>${card.expiry}</span></div>
+                `;
+                 back.innerHTML = `
+                    <div class="virtual-card-pattern"></div>
+                    <div class="mag-stripe"></div>
+                    <div class="text-right text-xs mt-2">
+                        <div class="mb-2">For customer service, call 1-800-123-4567</div>
+                        <div class="signature-strip relative"><span class="text-xs font-mono">${card.cvv}</span></div>
+                    </div>
+                    <div class="text-right text-xs uppercase">${card.cardholderName}</div>
+                `;
+
+                document.getElementById('card-details-modal').classList.add('active');
+            };
+             document.getElementById('showDetailsBtn').onclick = showDetails;
+             document.getElementById('cards-page-deposit-btn').onclick = showDetails;
+
+
+            document.getElementById('freezeCardBtn').onclick = () => {
+                if (!cardData.length) return;
+                const card = cardData[0]; // Always use the top card
+                card.isFrozen = !card.isFrozen;
+                showNotification('Success', `Card ending in ${card.cardNumber.slice(-4)} has been ${card.isFrozen ? 'frozen' : 'unfrozen'}.`);
+                updateDashboard();
+            };
+
+            document.getElementById('setPinBtn').onclick = () => {
+                if (!cardData.length) return;
+                const card = cardData[0]; // Always use the top card
+                openSetPinModal(card, false); // User is setting the pin
+            };
+            
+            document.getElementById('viewLimitsBtn').onclick = () => {
+                 if (!cardData.length) return;
+                const card = cardData[0]; // Always use the top card
+                const content = document.getElementById('card-limits-content');
+                content.innerHTML = `
+                    <p class="mb-2"><strong>Daily Limit:</strong> ${formatCurrency(card.limits.daily)}</p>
+                    <p class="mb-2"><strong>Monthly Limit:</strong> ${formatCurrency(card.limits.monthly)}</p>
+                    <p><strong>Contactless Limit:</strong> ${formatCurrency(card.limits.contactless)}</p>
+                `;
+                document.getElementById('card-limits-modal').classList.add('active');
+            };
+
+            document.getElementById('cards-page-withdraw-btn').onclick = () => {
+                showPage('withdrawals');
+            };
+        }
+        
+        /* ---------- DISPLAY SETTINGS LOGIC ---------- */
+        function setupDisplaySettingsListeners() {
+            const stackedViewToggle = document.getElementById('enable-stacked-view-toggle');
+            const stackedViewOptions = document.getElementById('stacked-view-options');
+            const stackedCardCountSelect = document.getElementById('stacked-card-count');
+            const stackedCardSelectorGroup = document.getElementById('stacked-card-selector-group');
+            const stackedCardCheckboxes = document.getElementById('stacked-card-checkboxes');
+            
+            const lockRequestsToggle = document.getElementById('lock-card-requests-toggle');
+            const lockReasonGroup = document.getElementById('lock-reason-group');
+            const lockReasonSelect = document.getElementById('lock-reason-select');
+            const customLockMessageGroup = document.getElementById('custom-lock-message-group');
+            const customLockMessageInput = document.getElementById('custom-lock-message');
+
+            // Stacked View Toggle
+            stackedViewToggle.addEventListener('change', (e) => {
+                displaySettings.enableStackedView = e.target.checked;
+                stackedViewOptions.classList.toggle('hidden', !e.target.checked);
+                updateDashboard();
+            });
+
+            // Stacked Card Count Selector
+            stackedCardCountSelect.addEventListener('change', (e) => {
+                displaySettings.stackedCardCount = e.target.value;
+                const showSelector = e.target.value !== 'all';
+                stackedCardSelectorGroup.classList.toggle('hidden', !showSelector);
+                if (showSelector) {
+                    renderStackedCardCheckboxes();
+                } else {
+                    displaySettings.stackedCardIds = [];
+                }
+                updateDashboard();
+            });
+
+            // Lock Card Requests Toggle
+            lockRequestsToggle.addEventListener('change', (e) => {
+                displaySettings.lockCardRequests = e.target.checked;
+                lockReasonGroup.classList.toggle('hidden', !e.target.checked);
+                if (!e.target.checked) {
+                    customLockMessageGroup.classList.add('hidden');
+                } else {
+                    customLockMessageGroup.classList.toggle('hidden', lockReasonSelect.value !== 'custom');
+                }
+                updateRequestCardButtonState();
+            });
+
+            // Lock Reason Selector
+            lockReasonSelect.addEventListener('change', (e) => {
+                displaySettings.lockReason = e.target.value;
+                customLockMessageGroup.classList.toggle('hidden', e.target.value !== 'custom');
+                updateRequestCardButtonState();
+            });
+            
+            customLockMessageInput.addEventListener('input', (e) => {
+                displaySettings.customLockMessage = e.target.value;
+            });
+            
+            stackedCardCheckboxes.addEventListener('change', (e) => {
+                if (e.target.type === 'checkbox') {
+                    const checkedIds = Array.from(stackedCardCheckboxes.querySelectorAll('input:checked')).map(cb => cb.value);
+                    const limit = parseInt(displaySettings.stackedCardCount, 10);
+                    if (checkedIds.length > limit) {
+                        e.target.checked = false;
+                        showNotification('Limit Reached', `You can only select ${limit} cards.`);
+                    } else {
+                        displaySettings.stackedCardIds = checkedIds;
+                        updateDashboard();
+                    }
+                }
+            });
+        }
+        
+        function renderStackedCardCheckboxes() {
+            const container = document.getElementById('stacked-card-checkboxes');
+            container.innerHTML = cardData.map(card => `
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="stack-card-${card.id}" value="${card.id}" ${displaySettings.stackedCardIds.includes(card.id) ? 'checked' : ''}>
+                    <label for="stack-card-${card.id}">**** ${card.cardNumber.slice(-4)} (${card.cardholderName})</label>
+                </div>
+            `).join('');
+        }
+        
+        const requestCardBtn2 = document.getElementById('requestNewBtn');
+        const originalBtn2ClickHandler = () => document.getElementById('request-card-modal').classList.add('active');
+
+        function showLockReasonModal() {
+            const reasonKey = displaySettings.lockReason;
+            const messageEl = document.getElementById('lock-reason-message');
+            const reasonMap = {
+                kyc: 'Please complete your KYC verification before requesting a new card.',
+                submitted: 'You have already submitted a card request. Please wait for it to be processed.',
+                blocked: 'Your account is currently blocked or restricted from applying for new cards. Please contact support.',
+                review: 'Your account is under review. You cannot request a new card at this time.',
+                custom: displaySettings.customLockMessage || 'Card requests are currently disabled.'
+            };
+            
+            messageEl.textContent = reasonMap[reasonKey] || 'Card requests are currently disabled.';
+            document.getElementById('lock-reason-modal').classList.add('active');
+        }
+        
+        function updateRequestCardButtonState() {
+            if (displaySettings.lockCardRequests) {
+                requestCardBtn2.removeEventListener('click', originalBtn2ClickHandler);
+                requestCardBtn2.addEventListener('click', showLockReasonModal);
+                requestCardBtn2.classList.add('disabled');
+            } else {
+                requestCardBtn2.removeEventListener('click', showLockReasonModal);
+                requestCardBtn2.addEventListener('click', originalBtn2ClickHandler);
+                requestCardBtn2.classList.remove('disabled');
+            }
+        }
+        
+        /* ---------- LANGUAGE AND USER DROPDOWN ---------- */
+        function setupHeader() {
+            const languageSwitcher = document.getElementById('language-switcher');
+            const languageDropdown = document.getElementById('language-dropdown');
+            const userMenuButton = document.getElementById('user-menu-button');
+            const userDropdown = document.getElementById('user-dropdown');
+
+            const languages = {
+                en: 'English', ru: 'Русский', fr: 'Français', de: 'Deutsch', es: 'Español', 
+                pt: 'Português', it: 'Italiano', pl: 'Polski', nl: 'Nederlands', no: 'Norsk', 
+                sk: 'Slovenčina', sv: 'Svenska', ms: 'Bahasa Melayu', fi: 'Suomi'
+            };
+
+            languageDropdown.innerHTML = Object.entries(languages).map(([code, name]) => 
+                `<a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700" data-lang="${code}">${name}</a>`
+            ).join('');
+
+            languageSwitcher.addEventListener('click', () => {
+                languageDropdown.classList.toggle('hidden');
+            });
+
+            languageDropdown.addEventListener('click', (e) => {
+                if (e.target.tagName === 'A') {
+                    const lang = e.target.dataset.lang;
+                    // In a real app, you would use a translation library like i18next
+                    // For this demo, we'll just show a notification.
+                    showNotification('Language', `Language set to ${languages[lang]}`);
+                    languageDropdown.classList.add('hidden');
+                }
+            });
+
+            userMenuButton.addEventListener('click', () => {
+                userDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!languageSwitcher.contains(e.target)) {
+                    languageDropdown.classList.add('hidden');
+                }
+                if (!userMenuButton.contains(e.target)) {
+                    userDropdown.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('logout-button').addEventListener('click', () => {
+                showNotification('Logged Out', 'You have been successfully logged out.');
+            });
+        }
+        
+        /* ---------- ASSET CONVERSION LOGIC ---------- */
+        function setupAssetConversion() {
+            const fromSelect = document.getElementById('convert-from-asset');
+            const toSelect = document.getElementById('convert-to-asset');
+            const amountInput = document.getElementById('convert-amount');
+            const resultDiv = document.getElementById('conversion-result');
+            const convertBtn = document.getElementById('convert-btn');
+
+            function calculateConversion() {
+                const fromAssetId = fromSelect.value;
+                const toAssetId = toSelect.value;
+                const amount = parseFloat(amountInput.value);
+
+                const fromAsset = cryptoData.find(c => c.id === fromAssetId);
+                const toAsset = cryptoData.find(c => c.id === toAssetId);
+
+                if (fromAsset && toAsset && amount > 0 && fromAsset.price > 0 && toAsset.price > 0) {
+                    const convertedAmount = (amount * fromAsset.price) / toAsset.price;
+                    resultDiv.textContent = `≈ ${convertedAmount.toFixed(6)} ${toAsset.ticker}`;
+                } else {
+                    resultDiv.textContent = '';
+                }
+            }
+
+            [fromSelect, toSelect, amountInput].forEach(el => {
+                el.addEventListener('input', calculateConversion);
+                el.addEventListener('change', calculateConversion);
+            });
+
+            convertBtn.addEventListener('click', () => {
+                const fromAssetId = fromSelect.value;
+                const toAssetId = toSelect.value;
+                const amount = parseFloat(amountInput.value);
+
+                const fromAsset = cryptoData.find(c => c.id === fromAssetId);
+                const toAsset = cryptoData.find(c => c.id === toAssetId);
+
+                if (!fromAsset || !toAsset || !(amount > 0)) {
+                    showNotification('Error', 'Please select assets and enter a valid amount.');
+                    return;
+                }
+                if (amount > fromAsset.balance) {
+                    showNotification('Error', 'Insufficient balance for conversion.');
+                    return;
+                }
+
+                const convertedAmount = (amount * fromAsset.price) / toAsset.price;
+                fromAsset.balance -= amount;
+                toAsset.balance += convertedAmount;
+
+                showNotification('Success', `Converted ${amount} ${fromAsset.ticker} to ${convertedAmount.toFixed(6)} ${toAsset.ticker}.`);
+                updateDashboard();
+                amountInput.value = '';
+                resultDiv.textContent = '';
+            });
+        }
+
+
+        /* ---------- INITIALIZATION ---------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            setupModals();
+            setupDepositModal();
+            setupWithdrawalModal();
+            setupAdminPanel();
+            setupCardsPage();
+            applyPlatformDesign();
+            setupPlatformDesignForm();
+            updateNotificationBadge();
+            setupHeader();
+            setupAssetConversion();
+            updateDashboard();
+            
+            // Add event listener for card cycling
+            document.querySelector('.app-container').addEventListener('click', (e) => {
+                const cardStack = e.target.closest('#cardStack, #cardStackPage');
+                if (cardStack) {
+                    if (cardData.length > 1) {
+                        const topCard = cardData.shift(); // Remove the top card
+                        cardData.push(topCard); // Add it to the bottom
+                        updateDashboard(); // Re-render the UI
+                    }
+                }
+            });
+
+            // Set initial state for display settings UI
+            document.getElementById('enable-stacked-view-toggle').checked = displaySettings.enableStackedView;
+            document.getElementById('stacked-view-options').classList.toggle('hidden', !displaySettings.enableStackedView);
+            document.getElementById('stacked-card-count').value = displaySettings.stackedCardCount;
+            document.getElementById('stacked-card-selector-group').classList.toggle('hidden', displaySettings.stackedCardCount === 'all');
+            
+            document.getElementById('lock-card-requests-toggle').checked = displaySettings.lockCardRequests;
+            document.getElementById('lock-reason-group').classList.toggle('hidden', !displaySettings.lockCardRequests);
+            document.getElementById('lock-reason-select').value = displaySettings.lockReason;
+            document.getElementById('custom-lock-message-group').classList.toggle('hidden', displaySettings.lockReason !== 'custom');
+            document.getElementById('custom-lock-message').value = displaySettings.customLockMessage;
+            
+            updateRequestCardButtonState();
+            if (displaySettings.stackedCardCount !== 'all') {
+                renderStackedCardCheckboxes();
+            }
+
+            // Initialize the crypto assets page if it exists
+            const cryptoPageContainer = document.getElementById('crypto-assets-page-table-container');
+            if (cryptoPageContainer) {
+                renderCryptoAssetsPage();
+                // Start live crypto data updates
+                fetchLiveCryptoData();
+                setInterval(fetchLiveCryptoData, 60000); // Update every minute
+            }
+
+            // Initialize transactions page if it exists
+            const txPageContainer = document.getElementById('transactions-page-table-container');
+            if (txPageContainer) {
+                renderTransactionsPage();
+            }
+
+            // Initialize withdrawals page if it exists
+            const withdrawalsContainer = document.getElementById('withdrawals-page-tx-table-container');
+            if (withdrawalsContainer) {
+                renderWithdrawalsPage();
+            }
+
+            // Initialize card management tables
+            renderCardRequestsTable();
+            renderCardManagementTable();
+            
+            // Initialize notifications
+            renderNotifications();
+            
+            // Setup card stack if it exists (main dashboard)
+            const cardStack = document.getElementById('cardStack');
+            if (cardStack) {
+                renderClientCards('cardStack');
+            }
+
+            // Save initial platform settings as a recovery point
+            localStorage.setItem('platformSettingsBackup', JSON.stringify(platformSettings));
+
+            // Setup global error handler for API calls
+            window.addEventListener('unhandledrejection', function(event) {
+                showNotification('Error', 'An error occurred. Please try again later.');
+                console.error('Unhandled promise rejection:', event.reason);
+            });
+
+            // Log initialization complete
+            console.log('Application initialized successfully:', {
+                users: users.length,
+                cards: cardData.length,
+                cryptoAssets: cryptoData.length,
+                transactions: transactionData.length
+            });
+        });
+    </script>
+</body>
+</html>
